@@ -6,7 +6,7 @@
 <title>벗: AI 에이전트와 함께 일하는 팀을 위한 프로젝트 서버</title>
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1d2b2a" media="(prefers-color-scheme: dark)">
-<meta name="description" content="팀원마다 자기 AI 에이전트로 일하고, 결과는 리더가 승인해야 합쳐져요. 1.3.0은 화면을 새로 그렸고, 초대 링크 1줄로 합류해요.">
+<meta name="description" content="팀원마다 자기 AI 에이전트로 일하고, 결과는 리더가 승인해야 합쳐져요. 1.3.1은 1.3.0의 새 화면을 다듬은 판이에요. 1.3.0은 화면을 새로 그렸고, 초대 링크 1줄로 합류해요.">
 <link rel="icon" href="images/beot-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -190,7 +190,7 @@ td { color: var(--color-ink-2); }
 <header class="nav"><div class="container">
   <a class="brand" href="#top"><img src="images/beot-icon.svg" alt="" width="32" height="32">벗</a>
   <ul class="nav-links" aria-label="사이트 메뉴">
-    <li><a href="#new">1.3.0 새 기능</a></li><li><a href="#why">왜 벗</a></li><li><a href="#screens">화면</a></li><li><a href="#features">기능</a></li><li><a href="#start">시작하기</a></li><li><a href="#agents">에이전트 연결</a></li><li><a href="#faq">문제 해결</a></li>
+    <li><a href="#new">1.3.1 새 기능</a></li><li><a href="#why">왜 벗</a></li><li><a href="#screens">화면</a></li><li><a href="#features">기능</a></li><li><a href="#start">시작하기</a></li><li><a href="#agents">에이전트 연결</a></li><li><a href="#faq">문제 해결</a></li>
   </ul>
   <a class="btn btn--quiet btn--small" href="https://github.com/Dawnilove/Beot/releases/latest" data-dl>다운로드</a>
 </div></header>
@@ -201,14 +201,14 @@ td { color: var(--color-ink-2); }
     <h1 id="hero-h">AI 에이전트와 일하는 팀을 위한 프로젝트 서버</h1>
     <p class="lead">팀원마다 자기 AI 에이전트로 일해요. 결과는 리더가 승인해야 합쳐져요.</p>
     <div class="actions"><a class="btn" href="https://github.com/Dawnilove/Beot/releases/latest" data-dl>Windows용 다운로드</a><a class="btn btn--quiet" href="#start">3분 시작하기</a></div>
-    <p class="hero-meta">Windows 10과 11, 비상업적 사용 무료(PolyForm Noncommercial). 최신 버전 <span id="ver">1.3.0</span>. <a href="#new">1.3.0 새 기능 보기</a></p>
+    <p class="hero-meta">Windows 10과 11, 비상업적 사용 무료(PolyForm Noncommercial). 최신 버전 <span id="ver">1.3.1</span>. <a href="#new">1.3.1 새 기능 보기</a></p>
   </div>
 
   <div class="desk" id="desk">
     <p class="desk-h">지금은 당신이 리더예요.</p>
     <p class="desk-sub">팀원의 에이전트가 PR 3개를 올렸어요. 도장을 찍은 PR만 <code>main</code>에 합쳐져요.</p>
     <ol class="prs">
-      <li class="row base"><code>main</code> 1.3.0 릴리스</li>
+      <li class="row base"><code>main</code> 1.3.1 릴리스</li>
       <li class="row" data-who="지수"><div class="pr">
         <span class="pr-who">지수의 Claude Code</span>
         <p class="pr-title">로그인 화면에 오류 문구 추가</p>
@@ -239,6 +239,8 @@ td { color: var(--color-ink-2); }
 
 <section class="sec tinted" id="new"><div class="container">
   <div class="sec-head">
+    <h2>1.3.1: 작은 화면 고침판이에요</h2>
+    <p><strong>1.3.0에서 올리는 사람은 급하지 않아요.</strong> 올려도 데이터 · 설정 · 서버(입구)는 그대로예요. 기록 보기에서 에이전트 기록이 없으면 빈 에이전트 칸을 접어요. 1.3.0과 1.3.1은 섞어 써도 돼요. 입구는 다시 배포하지 않아요.</p>
     <h2>1.3.0: 화면을 새로 그렸고, 초대 링크 1줄로 합류해요</h2>
     <p><strong>화면 전체를 새로 그린 판이에요. 리더 PC는 올려요.</strong> 저장 폴더를 잃어도 빈 프로젝트로 켜지지 않는 수정이 리더 PC에 있어요. 서버장은 앱을 올린 뒤 [입구 업데이트]로 입구를 다시 배포해요(입구 rev 6). 안 해도 초대 링크는 동작해요. 팀원도 올려요. <strong>1.2.3 이하는 1.2.4의 보안 보강이, 1.2.0 이하는 1.2.2의 보안 수정이 들어 있으니 올려요.</strong> 1.2.6은 따로 공개하지 않았고, 이 판이 1.2.6 내용을 함께 담아요.</p>
   </div>
@@ -250,9 +252,9 @@ td { color: var(--color-ink-2); }
     <li><h3>인계 글 · 입장 안내 · 보안</h3><p>담당이 바뀔 때 남는 [인계] 글에 마지막 제출과 최근 대화 3개가 더해졌어요. 입장에 실패하면 한국어 안내가 나와요. 화면 코드의 인라인 스타일을 없앴어요.</p></li>
   </ul>
   <p class="note"><b>확인하지 못한 것.</b> 실제 PC 2대 합류, 새 입구 배포 뒤 브라우저로 링크 열기, 키 모드 사용량 카드는 사람이 직접 시험하지 않았어요(미확인).</p>
-  <p class="note"><b>알려진 한계.</b> 이 판의 화면 글은 한국어뿐이에요(다국어는 1.3.1). 안내서의 화면 사진은 옛 화면이에요. 대화형 보기는 Esc로 닫히지 않아요. 같은 자리의 [대화형 보기] 단추를 다시 눌러요.</p>
+  <p class="note"><b>알려진 한계.</b> 이 판의 화면 글은 한국어뿐이에요(다국어는 아직 없어요). 안내서의 화면 사진은 옛 화면이에요. 대화형 보기는 Esc로 닫히지 않아요. 같은 자리의 [대화형 보기] 단추를 다시 눌러요.</p>
   <p class="note"><b>주의.</b> 에이전트가 사람의 비밀번호를 알면 막지 못해요. 에이전트에게 비밀번호를 알려 주지 마세요.</p>
-  <p class="more"><a href="https://github.com/Dawnilove/Beot/releases/tag/v1.3.0">1.3.0 릴리스 노트 전체 보기</a> · <a href="https://github.com/Dawnilove/Beot/releases">지난 버전</a></p>
+  <p class="more"><a href="https://github.com/Dawnilove/Beot/releases/tag/v1.3.1">1.3.1 릴리스 노트 전체 보기</a> · <a href="https://github.com/Dawnilove/Beot/releases/tag/v1.3.0">1.3.0 릴리스 노트</a> · <a href="https://github.com/Dawnilove/Beot/releases">지난 버전</a></p>
 </div></section>
 
 <section class="sec" id="why"><div class="container">
@@ -387,7 +389,7 @@ td { color: var(--color-ink-2); }
 <footer class="foot"><div class="container">
   <div>
     <div class="foot-mark"><img src="images/beot-icon.svg" alt="" width="48" height="48">벗</div>
-    <p>버전 <span id="ver2">1.3.0</span>, PolyForm Noncommercial 라이선스</p>
+    <p>버전 <span id="ver2">1.3.1</span>, PolyForm Noncommercial 라이선스</p>
   </div>
   <ul><li><a href="https://github.com/Dawnilove/Beot">GitHub</a></li><li><a href="https://github.com/Dawnilove/Beot/issues">문제 알리기</a></li></ul>
 </div></footer>
