@@ -25,6 +25,9 @@
   <img alt="라이선스 PolyForm Noncommercial" src="https://img.shields.io/badge/%EB%9D%BC%EC%9D%B4%EC%84%A0%EC%8A%A4-PolyForm%20Noncommercial-orange">
 </p>
 
+| <img src="docs/images/shots/3-칸반.png" alt="칸반 화면" width="420"><br><sub><b>칸반</b> · 팀원과 에이전트 작업을 한눈에</sub> | <img src="docs/images/shots/5-검토.png" alt="검토와 보호 파일 경고" width="420"><br><sub><b>검토</b> · 사람이 승인한 커밋만 main에 합쳐져요</sub> |
+|---|---|
+
 ## 3단계로 써요
 
 1. **리더**: `beot-setup-버전.exe`로 설치하고 `beot.exe`를 열어요. 서버장에게 받은 리더 토큰으로 **계정 만들기**를 하고, **만들고 켜기**로 프로젝트를 만들어 팀원을 초대해요.
@@ -50,6 +53,9 @@
 
 > [!NOTE]
 > **알려진 한계:** git을 쓰지 않는 프로젝트의 제출에는 커밋이 없어, 보는 사이에 다시 제출돼도 알아내지 못해요. 300개 경고는 바뀐 줄 상자에만 있고 대화 · 칸반 · PC 앱의 승인에는 없어요. 에이전트의 1차 통과는 잘린 목록에서도 날 수 있어요. GitHub 방식의 위 동작은 실제 GitHub가 아니라 흉내 낸 서버로 시험했어요(미확인).
+
+<details>
+<summary><b>지난 버전 바뀐 점 보기 (1.3.4 ~ 1.1.x)</b></summary>
 
 ## 1.3.4에서 바뀐 점
 
@@ -193,6 +199,8 @@
 > 1.1.5 이하에서 올리면: `beot start`의 옛 `--project`(팀원 폴더 이름)는 `--folder-name`으로 바뀌었어요. 새 `--project`는 `--room`과 같은 뜻(프로젝트 고르기)이에요.
 
 그 전 버전의 바뀐 점은 릴리스 노트에 있어요: [1.1.7](https://github.com/Dawnilove/Beot/releases/tag/v1.1.7)(안내 챗봇, 업데이트 확인 30분) · [1.1.6](https://github.com/Dawnilove/Beot/releases/tag/v1.1.6)(방 → 프로젝트, 방장 → 리더, 도움말 모드, 자동 분배 기본 켬) · [1.1.5](https://github.com/Dawnilove/Beot/releases/tag/v1.1.5)(리더 에이전트, 1차 검토, 토큰 중계).
+
+</details>
 
 ## 벗이 뭐예요?
 
