@@ -1,0 +1,7 @@
+# 벗 실행 의존성(고정판). 설치: .\.venv\Scripts\python -m pip install -r requirements.txt
+# 판을 올릴 때는 전체 시험(tools/run_tests.py)을 통과한 뒤 이 파일만 고친다. CI도 이 파일을 읽는다
+mcp==1.30.0
+cryptography==50.0.2
+uvicorn==0.54.0
+pystray==0.19.5
+pillow==13.0.0

@@ -1,0 +1,5 @@
+{"schema": "beot.view/1", "title": "루프", "now": "2026-11-15T03:00:00Z", "partial": false,
+ "blocks": [{"type": "table", "title": "루프 목록",
+   "columns": ["루프", "과제", "상태", "반복", "끝난 이유", "만든 시각"],
+   "rows": [["L1", "pendulum", "실행 중", "3", "", "11-15 10:00"]],
+   "links": ["loops/L1"]}]}

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>벗</title>
+<link rel="icon" type="image/svg+xml" href="/ui/logo/beot-icon.svg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/ui/tokens.css">
+<link rel="stylesheet" href="/ui/fonts/fonts.css">
+<link rel="stylesheet" href="/ui/app.css">
+<link rel="stylesheet" href="/ui/tasks.css">
+<link rel="stylesheet" href="/ui/members.css">
+<link rel="stylesheet" href="/ui/files.css">
+<link rel="stylesheet" href="/ui/talk.css">
+<link rel="stylesheet" href="/ui/help.css">
+<script src="/ui/theme.js"></script>
+</head>
+<body>
+<!-- 구역 shell: 로그인 · 사이드바 · 상단바 · #toast · #live · 테마 메뉴 · #modal 틀. N4 동안 아무도 고치지 않는다 -->
+<div id="login" hidden>
+  <h1>벗</h1>
+  <p class="dim">닉네임과 비밀번호를 넣는다. 처음이면 리더에게 초대를 받는다.</p>
+  <form id="pw-form">
+    <label class="sr" for="nick">닉네임</label>
+    <input id="nick" type="text" autocomplete="username" placeholder="닉네임" required>
+    <label class="sr" for="pw">비밀번호</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+    <button class="primary">로그인</button>
+    <label class="check"><input id="remember" type="checkbox"> 이 PC에서 기억하기(공용 PC에서는 고르지 않는다)</label>
+  </form>
+  <p id="pw-first" class="dim sm">비밀번호를 아직 정하지 않았으면 PC 앱 설정에서 비밀번호를 먼저 정한다.</p>
+  <p id="invite-help" class="dim sm">초대 코드는 여기에 넣지 않는다. 벗 앱의 [기존 입구로 들어가기]에서 쓴다.</p>
+  <p id="login-err" class="err" role="alert"></p>
+  <details id="alt-login">
+    <summary>다른 방법으로 로그인</summary>
+    <form id="login-form">
+      <p class="dim sm">이 닉네임·비밀번호는 <b>프로젝트 계정</b>이다. 입구(서버장의 접속 창구)의 계정과 다르다. 리더는 프로젝트 서버 PC의 <b>beot.exe → 프로젝트 화면 열기</b>로 열면 넣지 않아도 된다. 팀원은 PC에서 <code>beot.exe join --open</code>(join.py만 있으면 <code>python join.py --open</code>)을 쓴다. 비밀번호를 정하기 전에는 토큰으로 들어간다. 리더 비밀번호를 잃으면 프로젝트 서버 PC에서 <code>beot.exe server set-password 리더닉네임</code> 을 실행한다.</p>
+      <label class="sr" for="token">프로젝트 토큰</label>
+      <input id="token" type="password" autocomplete="off" placeholder="프로젝트 토큰(보기 전용은 여기)">
+      <button class="btn">토큰으로 로그인</button>
+    </form>
+    <form id="reset-form">
+      <p class="dim sm">비밀번호를 잃었으면 리더에게 재설정 코드를 받는다(24시간 안에 한 번만 쓴다).</p>
+      <label class="sr" for="rs-nick">닉네임</label>
+      <input id="rs-nick" type="text" autocomplete="username" placeholder="닉네임">
+      <label class="sr" for="rs-code">재설정 코드</label>
+      <input id="rs-code" type="text" autocomplete="off" placeholder="재설정 코드(단어 6개)">
+      <label class="sr" for="rs-pw">새 비밀번호</label>
+      <input id="rs-pw" type="password" autocomplete="new-password" placeholder="새 비밀번호(8자 이상)">
+      <button class="btn">새 비밀번호로 로그인</button>
+    </form>
+  </details>
+</div>
+
+<div id="app" hidden>
+  <a class="skip" href="#main" id="skip">본문으로 건너뛰기</a>
+  <div id="notice-box" class="notice" role="status" aria-label="긴급 공지" tabindex="0" hidden><div class="wrap"><div id="notice"></div></div></div>
+  <div class="shell">
+    <aside class="rail" id="rail-aside">
+      <div class="brand"><b>벗</b><span id="ver" class="mono dim"></span></div>
+      <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label class="sr" for="search">검색</label><input id="search" type="search" placeholder="검색" autocomplete="off"></div>
+      <p id="search-msg" class="search-msg" role="status" hidden></p>
+      <nav id="rail" class="nav" aria-label="벗 메뉴">
+        <button type="button" data-v="home" aria-current="page"><span class="nl">프로젝트</span></button>
+        <button type="button" data-v="mine"><span class="nl">내 일</span><span class="nb" data-nb="mine" hidden></span></button>
+        <button type="button" data-v="tasks"><span class="nl">전체 일</span></button>
+        <button type="button" data-v="chat"><span class="nl">대화</span><span id="unread" class="nb mono" hidden></span></button>
+        <button type="button" data-v="members"><span class="nl">멤버</span></button>
+        <button type="button" data-v="files" hidden><span class="nl">파일</span></button>
+        <button type="button" data-v="connect" hidden><span class="nl">외부 연결</span></button>
+        <button type="button" data-v="review" hidden><span class="nl">검토</span><span class="nb" data-nb="review" hidden></span></button>
+        <button type="button" data-v="record"><span class="nl">기록</span></button>
+        <button type="button" data-v="log" hidden><span class="nl">접속 기록</span></button>
+        <button type="button" data-v="manage" hidden><span class="nl">프로젝트 관리</span></button>
+        <button id="rail-more" type="button" popovertarget="rail-more-menu" aria-haspopup="menu" hidden><span class="nl">더 보기</span></button>
+        <div id="rail-more-menu" class="rail-more-menu" popover role="menu" aria-label="더 보기 메뉴"></div>
+      </nav>
+      <div class="rail-foot" id="rail-foot">
+        <p class="live mono"><i class="dot"></i><span id="status">연결 중</span></p>
+        <div id="pw-banner" hidden><button id="pw-banner-btn" type="button" class="pw">비밀번호 정하기</button><p id="pw-banner-text" class="dim sm"></p></div>
+        <div class="who-me"><span id="avatar" class="avatar" aria-hidden="true"></span><span class="me-t"><span id="me-name"></span><small id="me-role" class="dim"></small></span></div>
+        <button id="logout" class="btn" type="button">로그아웃</button>
+      </div>
+    </aside>
+    <div class="stage" id="stage">
+      <div class="top">
+        <a id="to-app" data-help="to_app" class="btn" href="#" hidden><span aria-hidden="true">‹</span> 앱으로</a>
+        <button id="nav-back" class="btn" type="button" disabled><span aria-hidden="true">‹</span><span id="back-t">뒤로</span></button>
+        <button id="nav-fwd" class="btn" type="button" hidden><span id="fwd-t"></span><span aria-hidden="true">›</span></button>
+        <p id="crumb" class="crumb"></p>
+        <button id="qr-btn" class="btn" type="button">태블릿으로 열기</button>
+        <button id="help-btn" class="btn" type="button" data-help-toggle>도움말</button>
+        <span class="theme-wrap"><button id="theme" class="btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="테마 바꾸기">테마</button><ul id="theme-menu" class="theme-menu" role="menu" aria-label="테마" hidden></ul></span>
+        <button id="me-btn" class="btn" type="button" aria-expanded="false" aria-label="내 정보"><i id="me-dot" class="dot"></i><span id="me-ini"></span></button>
+      </div>
+      <p id="page-h" class="sr" tabindex="-1"></p>
+      <section id="ver-banner" class="banner" hidden><span id="ver-text"></span><button id="ver-close" class="sm-b">닫기</button></section>
+      <main id="main" tabindex="-1">
+        <!-- 구역 home (N4a) -->
+        <div class="view" data-v="home"></div>
+        <!-- 구역 record (N4a) -->
+        <div class="view" data-v="record" hidden></div>
+        <!-- 구역 mine (N4a) -->
+        <div class="view" data-v="mine" hidden></div>
+        <!-- 구역 tasks (N4a) -->
+        <div class="view" data-v="tasks" hidden></div>
+        <!-- 구역 members (N4c) -->
+        <div class="view" data-v="members" hidden></div>
+        <!-- 구역 files (N4c) -->
+        <div class="view" data-v="files" hidden></div>
+        <!-- 구역 connect (N4c) -->
+        <div class="view" data-v="connect" id="v-connect" hidden></div>
+        <!-- 구역 review (N4a) -->
+        <div class="view" data-v="review" hidden></div>
+        <!-- 구역 manage (N4c) -->
+        <div class="view" data-v="manage" hidden></div>
+        <!-- 구역 log (N4c) -->
+        <div class="view" data-v="log" hidden></div>
+      </main>
+    </div>
+  </div>
+  <!-- 구역 chat (N4b): 대화 서랍. 대화형 보기 #talk은 talk.js가 만든다 -->
+</div>
+<div id="modal" hidden></div>
+<div id="toast" class="toast" hidden><span id="toast-t"></span></div>
+<p id="live" class="sr" role="status" aria-live="polite"></p>
+<script src="/ui/qr.js"></script>
+<script src="/ui/core.js"></script>
+<script src="/ui/flow-layout.js"></script>
+<script src="/ui/tasks.js"></script>
+<script src="/ui/files.js"></script>
+<script src="/ui/members.js"></script>
+<script src="/ui/app.js"></script>
+<script src="/ui/talk.js"></script>
+<script src="/ui/help.js"></script>
+</body>
+</html>

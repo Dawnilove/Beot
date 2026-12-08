@@ -1,0 +1,111 @@
+/* 벗 시안 공통: 테마 4개 토큰과 기본 규칙. 화면 12개가 <link>로 읽는다. 화면의 <style>보다 먼저 온다. */
+/* 테마: 문방사우(文房四友) 4개. 먹(墨, 기본) · 한지(紙) · 붓(筆) · 벼루(硯). 각 테마는 모드 1개이고 벼루만 어둡다.
+   순백 · 순흑 없음. 본문 대비 7:1 이상 16:1 이하(REPORT_테마4.md의 측정표).
+   --brand 강조 1색(주 버튼 · 현재 메뉴 막대 · 오늘 기둥 · 링크). 먹은 강조도 무채색이다.
+   --s-*(선 · 막대)와 --t-*(글자) 상태: 쪽빛 = 진행 중, 자주 = 검토 대기, 송록 = 완료, 인주 = 지연.
+   면(--side · --bg · --card), --edge 테두리(인접 면 3:1 이상), --line 구분선, --line-side 사이드바 전용 구분선(1.5:1 이상).
+   빨강(--late)은 지연에만 쓰고 늘 ▲와 같이 쓴다. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --font: "Noto Sans KR Variable", "Malgun Gothic", system-ui, sans-serif;
+  /* 저장소 토큰(설계 4.5.2 · 화면 개선 4절): 화면 CSS가 그대로 쓴다 */
+  --r: 8px; --r-card: 12px; --r-sheet: 16px;
+  --mono: "Geist Mono Variable", "Noto Sans KR Variable", monospace;
+  --side-w: 232px;
+  --who-w: 340px;
+  --split-side: 360px; --split-gap: 24px;  /* "본문 + 옆 패널" 화면(멤버 · 접속 기록 · 관리 · 기록 · 내 일 · 검토 · 파일)이 모두 쓰는 옆 패널 폭 · 간격 */
+  /* 글자 7단(rem: 12 · 13 · 14 · 16 · 20 · 28 · 40) · 간격 7단(4 ~ 32) · 조작 높이 */
+  --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-md: 0.875rem; --fs-lg: 1rem; --fs-xl: 1.25rem; --fs-2xl: 1.75rem; --fs-3xl: 2.5rem;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  --ctl-h: 32px; --ctl-h-sm: 28px;
+  /* 선 · 면 · 깊이(틀은 --edge-soft + --shadow-1, 메뉴·알림은 --shadow-2, 창은 --shadow-3) */
+  --edge-soft: color-mix(in srgb, var(--edge) 45%, var(--line));
+  --tint: color-mix(in srgb, var(--fg) 7%, transparent);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .05), 0 1px 3px rgba(0, 0, 0, .04);
+  --shadow-2: 0 4px 14px rgba(0, 0, 0, .10), 0 1px 3px rgba(0, 0, 0, .06);
+  --shadow-3: 0 16px 40px rgba(0, 0, 0, .20), 0 4px 12px rgba(0, 0, 0, .08);
+  /* 상태: 밝은 테마 공통. 글자(--t-*)와 선 · 막대(--s-*)가 같다. 벼루는 아래에서 글자만 더 밝게 바꾼다. */
+  --s-doing: #1D4E89; --s-review: #8A2F5B; --s-done: #52681F; --late: #B2381F;
+  --t-doing: var(--s-doing); --t-review: var(--s-review); --t-done: var(--s-done); --t-late: var(--late);
+  /* 앱 창 <head>(app-shell.html)와 help.css가 옛 이름 --soft를 쓴다. N4d가 바꾸고 N4e가 이 별칭을 지운다. */
+  --soft: var(--hover);
+}
+/* 먹(기본): 흰 종이 계열 무채색 면 + 먹 글자. 강조도 먹이다. 색은 상태에만 남긴다. */
+:root, :root[data-theme="mun-meok"] {
+  --bg: #F4F4F3; --side: #E8E8E7; --card: #FBFBFA; --top: #FBFBFA; --hover: #EDEDEC;
+  --fg: #222222; --sub: #3E3E3E; --dim: #4B4B4B;
+  --line: #C8C8C7; --line-side: #ADADAC; --edge: #787877; --track: #E2E2E1;
+  --brand: #2B2B2B; --on-brand: #FBFBFA;
+  color-scheme: light;
+}
+/* 한지: 닥나무 섬유의 미색 면 + 먹 글자 + 짙은 청자 강조. */
+:root[data-theme="mun-hanji"] {
+  --bg: #F0E9D8; --side: #E3D6BA; --card: #F9F4E8; --top: #F9F4E8; --hover: #E9DFC9;
+  --fg: #221E19; --sub: #3D362C; --dim: #4B4336;
+  --line: #CABB9C; --line-side: #AF9E7C; --edge: #78694F; --track: #E0D3B8;
+  --brand: #1F5B52; --on-brand: #F9F4E8;
+  color-scheme: light;
+}
+/* 붓: 붓대 대나무의 파스텔 녹색(#B4D3B2, PANTONE 13-0116 Pastel Green 근사)은 면에만 쓴다. 글자 · 강조는 짙은 녹색.
+   완료는 강조 녹색과 섞이지 않게 청록으로 옮긴다. */
+:root[data-theme="mun-but"] {
+  --bg: #EDF2EA; --side: #B4D3B2; --card: #F7FAF5; --top: #F7FAF5; --hover: #DFEADA;
+  --fg: #1C2620; --sub: #33423A; --dim: #3F4E45;
+  --line: #B5C8AF; --line-side: #7FA47D; --edge: #5F735B; --track: #D6E3D0;
+  --brand: #2D6236; --on-brand: #F7FAF5;
+  --s-done: #006B66; --t-done: #006B66;
+  color-scheme: light;
+}
+/* 벼루: 검푸른 돌빛 면 + 옅은 종이색 글자 + 옅은 비색 강조(먹물 고인 연지의 푸른 기). 상태 글자만 선 · 막대보다 한 단계 밝다. */
+:root[data-theme="mun-byeoru"] {
+  --bg: #15191C; --side: #1B2024; --card: #232A2F; --top: #1B2024; --hover: #2C3439;
+  --fg: #E6E9EA; --sub: #C3CACE; --dim: #AEB6BB;
+  --line: #414B52; --line-side: #414B52; --edge: #76828B; --track: #313A40;
+  --brand: #A9D1C2; --on-brand: #15191C;
+  --s-doing: #7BA3E6; --s-review: #D18AB4; --s-done: #A5B85A; --late: #EE8A72;
+  --t-doing: #8CB0EE; --t-review: #DB9AC1; --t-done: #B3C566; --t-late: #F29A84;
+  --shadow-1: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 3px rgba(0, 0, 0, .32);
+  --shadow-2: inset 0 1px 0 rgba(255, 255, 255, .08), 0 8px 24px rgba(0, 0, 0, .44);
+  --shadow-3: inset 0 1px 0 rgba(255, 255, 255, .10), 0 18px 48px rgba(0, 0, 0, .58);
+  color-scheme: dark;
+}
+/* 조작 높이: 1101px 이상이고 손가락 기기가 아닐 때만 32px/28px, 그 밖은 44px */
+@media (max-width: 1100px), (any-pointer: coarse) {
+  :root { --ctl-h: 44px; --ctl-h-sm: 44px; }
+}
+/* 고대비 환경에서는 틀 선도 --edge(3:1 이상)로 올린다 */
+@media (prefers-contrast: more) {
+  :root, :root[data-theme] { --edge-soft: var(--edge); }
+}
+/* 결정 종류는 글자로만 구분하고 왼쪽 선은 무채색 1색이다(S-07). */
+:root { --kind-rule: var(--edge); }
+/* 테마를 바꿀 때만 색을 짧게 섞는다. 화면 전체가 한 번에 번쩍이지 않게. */
+:root.theme-fade, :root.theme-fade * { transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease !important; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { background: var(--bg); color: var(--fg); }
+body {
+  font-family: var(--font); font-size: var(--fs-md); line-height: 1.55;
+  background: var(--bg); color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all; overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+/* 초점 윤곽선만 그린다. 요소의 모서리 모양은 바꾸지 않는다. */
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+.late { color: var(--t-late); }
+.dim { color: var(--dim); }
+.sub { color: var(--sub); }
+.sr { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* 줄인 움직임 공통 블록(화면 개선 4절): transform 전환을 끄고 opacity · 색 120ms만 남긴다 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-property: opacity, background-color, color, border-color !important;
+    transition-duration: 120ms !important;
+  }
+}

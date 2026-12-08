@@ -1,0 +1,27 @@
+/* 도움말 모드(ui/help.js). 프로젝트 화면과 앱 화면이 tokens.css의 같은 색 이름(--fg --bg --card --line --edge --edge-soft --hover --dim --brand --on-brand --r --r-card --shadow-2)을 쓴다. 설명 칸은 시안 help.html의 설명 기둥(.insp)과 같은 4줄이다. */
+.help-on [data-help] { outline:1px dashed var(--brand); outline-offset:2px; cursor:help; }
+.help-on [data-help]:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+.help-on [data-help] [data-help] { outline-offset:-3px; }
+.help-on { padding-bottom:56px; }
+[data-help-toggle][aria-pressed="true"] { background:var(--brand); color:var(--on-brand); border-color:var(--brand); }
+.help-bar { position:fixed; left:0; right:0; bottom:0; z-index:60; display:flex; align-items:center; gap:var(--sp-3); padding:var(--sp-2) var(--sp-4); background:var(--fg); color:var(--bg); font-size:var(--fs-sm); }
+.help-bar span { flex:1; min-width:0; }
+.help-bar button { min-height:var(--ctl-h); padding:0 var(--sp-3); border:1px solid var(--bg); border-radius:var(--r); background:transparent; color:var(--bg); font:inherit; cursor:pointer; transition:background-color 120ms ease, color 120ms ease, transform 120ms var(--ease-out); }
+.help-bar button:active { transform:scale(.97); }
+.help-panel { position:fixed; right:var(--sp-4); bottom:68px; z-index:61; width:min(420px, calc(100vw - 32px)); max-height:calc(100dvh - 100px); overflow-y:auto; padding:var(--sp-5); background:var(--card); color:var(--fg); border:1px solid var(--edge-soft); border-radius:var(--r-card); box-shadow:var(--shadow-2); transition:opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
+@starting-style { .help-panel { opacity:0; transform:translateY(8px) scale(.97); } }
+.help-head { display:flex; align-items:flex-start; gap:var(--sp-3); margin-bottom:var(--sp-2); }
+.help-t { flex:1; margin:0; font-size:var(--fs-lg); font-weight:600; line-height:1.4; letter-spacing:-.01em; overflow-wrap:anywhere; }
+.help-x { min-height:var(--ctl-h); padding:0 var(--sp-3); border:1px solid var(--edge); border-radius:var(--r); background:var(--card); color:var(--fg); font:inherit; font-size:var(--fs-xs); cursor:pointer; transition:background-color 120ms ease, color 120ms ease, transform 120ms var(--ease-out); }
+.help-x:active { transform:scale(.97); }
+@media (hover:hover) and (pointer:fine) {
+  .help-bar button:hover { background:var(--bg); color:var(--fg); }
+  .help-x:hover { background:var(--hover); }
+}
+.help-panel dl { margin:0; display:grid; gap:2px 0; }
+.help-panel dt { margin-top:var(--sp-3); font-size:var(--fs-xs); color:var(--dim); }
+.help-panel dd { margin:0; font-size:var(--fs-md); line-height:1.65; overflow-wrap:anywhere; word-break:keep-all; }
+.help-panel code { display:block; margin-top:var(--sp-1); padding:var(--sp-1) 0; border-bottom:1px solid var(--line); font:var(--fs-xs)/1.5 var(--mono); overflow-wrap:anywhere; white-space:pre-wrap; }
+.help-panel code:last-child { border-bottom:0; }
+.help-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+@media (max-width:480px) { .help-bar { flex-wrap:wrap; } .help-on { padding-bottom:96px; } .help-panel { bottom:104px; } }

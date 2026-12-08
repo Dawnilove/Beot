@@ -1,0 +1,21 @@
+[package]
+name = "beot-launcher"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "beot"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+
+[build-dependencies]
+winres = "0.1"
+
+[dependencies]
+tao = "=0.37.2"
+wry = "=0.57.2"
+

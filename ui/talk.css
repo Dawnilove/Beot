@@ -1,0 +1,101 @@
+/* 대화형 보기(#talk)의 규칙(설계 4.7 · 화면 개선 B4). tokens.css · app.css 공통 토큰만 쓴다. 선택자는 #talk 안에 둔다. */
+
+/* ---------- 글 흐름(대화형 · 일 스레드 공통) ---------- */
+#talk .log { flex:1 1 auto; min-height:0; overflow-y:auto; padding:10px 28px var(--sp-4); }
+#tk-thread .log { padding:var(--sp-1) var(--sp-5) var(--sp-3); }
+#talk .empty { color:var(--dim); font-size:var(--fs-sm); padding:var(--sp-5) 0; }
+/* 글 1개 = 왼쪽 칸(글 종류 · 답 고리) + 본문. 답을 기다리는 글에만 고리가 서고, 나에게 온 것만 굵게 한다. */
+#talk .msg { display:grid; grid-template-columns:84px minmax(0,1fr); gap:0 14px; padding:10px 0; border-bottom:1px solid var(--line); }
+#talk .msg:focus-visible { outline:2px solid var(--fg); outline-offset:2px; border-radius:var(--r); }
+#tk-thread .msg { grid-template-columns:64px minmax(0,1fr); }
+#talk .msg:last-child { border-bottom:0; }
+#talk .gut { display:flex; flex-direction:column; align-items:flex-end; gap:var(--sp-1); padding-top:2px; font-size:var(--fs-xs); color:var(--sub); text-align:right; line-height:1.3; }
+#talk .gut .kw { color:var(--fg); font-weight:600; }
+#talk .ring { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+#talk .ring i { width:10px; height:10px; border-radius:50%; border:1.5px solid var(--sub); background:var(--card); flex-shrink:0; }
+#talk .ring.done i { background:var(--sub); }
+#talk .ring.mine { color:var(--fg); font-weight:700; }  /* 글자는 본문색, 강조색은 고리만 */
+#talk .ring.mine i { border:2px solid var(--brand); box-shadow:0 0 0 2px var(--card), 0 0 0 3px var(--brand); }
+#talk .mbox { min-width:0; }
+#talk .mh { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 var(--sp-2); font-size:var(--fs-sm); color:var(--sub); }
+#talk .mh strong { color:var(--fg); font-weight:600; overflow-wrap:anywhere; }
+#talk .msg.me .mh strong::after { content:" (나)"; font-weight:400; color:var(--dim); }
+#talk .mh .fl { color:var(--fg); font-weight:600; }
+#talk .mb { margin-top:2px; white-space:pre-wrap; overflow-wrap:anywhere; word-break:keep-all; color:var(--fg); }
+#talk .mb .at { font-weight:600; }
+#talk .mb .sec { font-weight:600; color:var(--fg); }  /* U-39: 추가 폴더 섹션 머리글(알약 제거, 굵은 글자 + ·) */
+#talk .msg.urgent .mb { padding-left:10px; box-shadow:inset 3px 0 0 var(--fg); }
+#talk .msg.mention .mb { padding-left:10px; box-shadow:inset 3px 0 0 var(--brand); }
+#talk .reply { margin:var(--sp-1) 0 0; font-size:var(--fs-xs); color:var(--sub); overflow-wrap:anywhere; }
+#talk .acts, #talk .dp-acts { display:flex; flex-wrap:wrap; gap:6px var(--sp-2); margin-top:var(--sp-2); align-items:center; }
+#talk .msg.card .mb { font-size:var(--fs-sm); color:var(--sub); }
+
+/* ---------- 대화형 보기(설계 D): 채널 목록 · 글 흐름 · 일 스레드 ---------- */
+#talk { display:none; }
+.talkmode #main { display:none; }
+/* 화면 한 장에 맞춘다: 위 띠(긴급 공지 · 판 알림 · 도움말 여백)가 얼마이든 #talk이 남은 높이를 채운다. 높이를 숫자로 빼지 않는다 */
+body:has(> #app.talkmode:not([hidden])) { display:flex; flex-direction:column; height:100dvh; }
+#app.talkmode { flex:1; min-height:0; display:flex; flex-direction:column; }
+.talkmode #notice-box { flex:none; max-height:30dvh; overflow-y:auto; }  /* 긴 공지(2000자)는 띠 안에서 넘겨 읽는다 */
+#notice-box:focus-visible { outline-color:var(--bg); outline-offset:-4px; }  /* 반전 배경: 기본 테두리(--fg)는 묻히고 바깥쪽은 화면 밖이다 */
+.talkmode .notice-i { align-items:baseline; }  /* 가운데 정렬이면 긴 공지의 "긴급" 표시가 넘겨야 보인다 */
+.talkmode > .shell { flex:1; min-height:0; grid-template-rows:minmax(0,1fr); align-items:stretch; }
+.talkmode .stage { display:flex; flex-direction:column; height:100%; min-height:0; }
+.talkmode .stage > * { flex:none; }
+.talkmode #talk { display:grid; grid-template-columns:232px minmax(0,1fr); grid-template-rows:minmax(0,1fr); flex:1 1 0; min-height:0; }
+@media (min-width:761px) { .talkmode .rail { height:auto; min-height:0; } }  /* 100dvh를 지키면 공지 높이만큼 문서가 넘친다 */
+.talkmode #talk.has-thr { grid-template-columns:232px minmax(0,1fr) 380px; }
+#talk[hidden] { display:none !important; }
+#tk-side { border-right:1px solid var(--line); overflow-y:auto; padding:var(--sp-2) 0; background:var(--hover); }
+#tk-main, #tk-thread { display:flex; flex-direction:column; min-height:0; min-width:0; }
+#tk-thread { border-left:1px solid var(--line); background:var(--card); }
+.tk-sec { display:flex; align-items:center; justify-content:space-between; padding:14px var(--sp-4) 6px; font-size:var(--fs-xs); font-weight:600; color:var(--sub); }
+.tk-i { display:flex; align-items:center; gap:var(--sp-2); width:100%; height:var(--ctl-h); min-height:var(--ctl-h); padding:0 var(--sp-4); border:0; background:transparent; text-align:left; cursor:pointer; font-size:var(--fs-sm); color:var(--sub); transition:background-color 120ms ease, color 120ms ease; }
+@media (hover:hover) and (pointer:fine) { .tk-i:hover { background:var(--tint); color:var(--fg); } }
+.tk-i.sel { background:var(--card); color:var(--fg); font-weight:600; box-shadow:inset 3px 0 0 var(--brand); }
+.tk-i.more { color:var(--dim); font-size:var(--fs-xs); }
+.tk-i .t { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }  /* 한 줄 유지로 --ctl-h 규격 준수 · 전체 제목은 툴팁 */
+.tk-dot, .tk-go { position:relative; width:8px; height:8px; border-radius:50%; background:var(--fg); flex:none; } .tk-go { background:var(--dim); }
+.tk-none { padding:0 var(--sp-4); margin:0 0 var(--sp-1); }
+.tk-h { display:flex; align-items:baseline; gap:var(--sp-3); flex-wrap:wrap; padding:14px 28px var(--sp-3); border-bottom:1px solid var(--line); }
+.tk-h strong { font-size:var(--fs-xl); font-weight:600; letter-spacing:-.02em; overflow-wrap:anywhere; }
+.tk-h .lede { font-size:var(--fs-sm); color:var(--sub); word-break:keep-all; }
+#tk-thread .tk-h { padding:18px var(--sp-5) var(--sp-3); align-items:flex-start; }
+#tk-thread .tk-h strong { font-size:var(--fs-lg); line-height:1.35; }
+#talk .cmp { padding:10px 28px var(--sp-3); border-top:1px solid var(--line); background:var(--top); }
+#tk-thread .cmp { padding:10px var(--sp-5) var(--sp-3); }
+#talk .cmp form { display:flex; align-items:flex-end; gap:var(--sp-2); }
+#talk .cmp textarea { flex:1; width:auto; min-width:0; min-height:var(--ctl-h); max-height:140px; field-sizing:content; padding:5px var(--sp-3); line-height:1.4; resize:none; background:var(--card); border:1px solid var(--edge); border-radius:var(--r); }
+#talk .cmp .ro-note { margin:0; font-size:var(--fs-sm); color:var(--dim); }
+#talk .hint, #talk .hint-row { margin:6px 0 0; font-size:var(--fs-xs); color:var(--sub); word-break:keep-all; }
+#talk .hint-row { display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-1) 14px; }
+#talk .hint-row .hint { margin:0; }
+#talk .cmp > .hint { margin:6px 0 0; }
+.tk-fold { border:1px dashed var(--line); border-radius:var(--r); flex:none; margin:var(--sp-2) 0; }
+.tk-fold summary { min-height:var(--ctl-h); display:flex; align-items:center; gap:10px; padding:0 var(--sp-3); color:var(--sub); cursor:pointer; }
+.tk-fold[open] { padding-bottom:6px; }
+.tk-fold[open] .msg { padding-left:10px; padding-right:10px; }
+.tk-card { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.tk-card > span:first-child { flex:1 1 200px; overflow-wrap:anywhere; }
+.tk-acts { display:inline-flex; gap:var(--sp-2); flex-wrap:wrap; align-items:center; margin:var(--sp-1) 0 var(--sp-2); }
+.tk-card .tk-acts { margin:0; }  /* 위아래 여백이 달라 [열기]와 2px 어긋난다 */
+.tk-facts { display:grid; grid-template-columns:56px 1fr; gap:6px var(--sp-3); margin:var(--sp-3) 0 var(--sp-1); font-size:var(--fs-sm); }
+.tk-facts dt { color:var(--dim); } .tk-facts dd { margin:0; overflow-wrap:anywhere; }
+.tk-ev { font-size:var(--fs-xs); color:var(--sub); padding:6px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+
+@media (max-width:1180px) {
+  .talkmode #talk.has-thr { grid-template-columns:232px minmax(0,1fr); }
+  .talkmode #tk-thread { position:fixed; top:0; right:0; bottom:0; z-index:25; width:min(400px,100vw); box-shadow:var(--shadow-2); }
+}
+@media (max-width:760px) {
+  #talk .msg, #tk-thread .msg { grid-template-columns:1fr; }
+  #talk .gut { flex-direction:row; align-items:center; justify-content:flex-start; gap:10px; text-align:left; padding:0 0 2px; }
+  #talk .log, .tk-h, #talk .cmp { padding-left:var(--sp-4); padding-right:var(--sp-4); }
+  .talkmode #talk, .talkmode #talk.has-thr { display:block; }
+  #talk > * { display:none; height:100%; }
+  #talk[data-pane=side] > #tk-side, #talk[data-pane=main] > #tk-main, #talk[data-pane=thread] > #tk-thread { display:flex; flex-direction:column; }
+  #talk[data-pane=side] > #tk-side { display:block; border-right:0; }
+  #talk[data-pane=main] > #tk-thread[hidden], #talk > #tk-thread[hidden] { display:none; }
+  .talkmode #tk-thread { position:static; width:auto; box-shadow:none; }
+  .tk-i { min-height:44px; }
+}

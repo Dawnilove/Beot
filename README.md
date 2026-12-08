@@ -22,7 +22,7 @@
 <p align="center">
   <a href="https://dawnilove.github.io/Beot/"><img alt="최신 버전" src="https://img.shields.io/github/v/release/Dawnilove/Beot?label=%EB%B2%84%EC%A0%84"></a>
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-blue">
-  <img alt="라이선스 PolyForm Noncommercial" src="https://img.shields.io/badge/%EB%9D%BC%EC%9D%B4%EC%84%A0%EC%8A%A4-PolyForm%20Noncommercial-orange">
+  <img alt="라이선스 AGPL-3.0" src="https://img.shields.io/badge/%EB%9D%BC%EC%9D%B4%EC%84%A0%EC%8A%A4-AGPL--3.0-blue">
 </p>
 
 | <img src="docs/images/shots-v135/v135-home-hanji.png" alt="v1.3.5 프로젝트 대시보드 한지 테마" width="420"><br><sub><b>v1.3.5 대시보드 (한지)</b> · 팀원별 실적과 제출 현황을 한눈에</sub> | <img src="docs/images/shots-v135/v135-review-hanji.png" alt="v1.3.5 검토 파이프라인" width="420"><br><sub><b>v1.3.5 검토</b> · 제출 → 1차 검토 → 사람 최종 승인 → 병합</sub> |
@@ -286,8 +286,8 @@ Python(프로젝트 서버, MCP, SQLite), Cloudflare Workers·Tunnel, GitHub, �
 
 ## 라이선스
 
-[PolyForm Noncommercial 1.0.0](LICENSE)
+[GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE)
 
-- 개인 · 학습 · 연구 · 비영리 단체의 사용은 무료예요.
-- 상업적 사용은 개발자의 허락이 필요해요. [Dawnilove](https://github.com/Dawnilove)에게 문의해요.
-- 이전 버전도 모두 이 라이선스로 배포해요.
+- 오픈소스로 자유롭게 사용하고 수정·배포할 수 있어요.
+- 코드를 수정해 배포하거나 네트워크 서비스(서버)로 제공할 때는 수정된 소스도 AGPL-3.0으로 공개해야 해요.
+- 소스를 공개하지 않고 사내·상업용으로 쓰고 싶다면 별도 상업 라이선스를 문의해 주세요: [Dawnilove](https://github.com/Dawnilove)

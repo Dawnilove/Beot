@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>벗</title>
+<!--THEME-->
+<link rel="stylesheet" href="/ui/fonts/fonts.css">
+<style>
+/* 색은 tokens.css(위의 첫 테마 자리 표지가 서버에서 끼운다)의 이름만 쓴다. 인라인 style=""은 쓰지 않는다(CSP 규칙, 설계 6절). */
+/* 아래 여백 5px: 아래 테두리 1px과 합쳐 위 여백 6px과 같다. 조작 요소가 막대의 가운데, 정수 px 자리에 놓인다 */
+.bar{display:flex;align-items:center;gap:var(--sp-2) var(--sp-3);flex-wrap:wrap;min-height:52px;padding:6px 28px 5px;background:var(--top);border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:var(--sp-2);margin:0;font-size:var(--fs-lg);font-weight:600}.bar select{width:auto;height:var(--ctl-h-sm);min-height:var(--ctl-h-sm);padding-block:0;font-size:var(--fs-xs)}/* 위아래 여백 0: 옆 단추(.s)와 높이가 같다 */
+/* 한 기둥: 안내 글 · 단계 표시줄 · 카드 · 아래 안내가 main 하나의 폭을 같이 쓰고 기둥은 창 가운데에 둔다. 기본 640px(+좌우 여백 56). 입구 고르기 · 프로젝트 목록은 넓게, 설정 · 검토는 760px */
+main{max-width:696px;margin:0 auto;padding:var(--sp-6) 28px 64px}main:has(#v-choice:not([hidden]),#v-home:not([hidden])){max-width:1040px}main:has(#v-settings:not([hidden]),#v-files:not([hidden])){max-width:816px}
+/* 위 막대 글자도 기둥의 왼쪽 선에서 시작하고 테마 칸은 기둥 오른쪽 끝에 둔다(막대 배경은 창 전체 폭) */
+.bar{padding-inline:max(28px,calc((100% - 696px)/2 + 28px))}.bar .g{flex:1}
+body:has(#v-choice:not([hidden]),#v-home:not([hidden])) .bar{padding-inline:max(28px,calc((100% - 1040px)/2 + 28px))}body:has(#v-settings:not([hidden]),#v-files:not([hidden])) .bar{padding-inline:max(28px,calc((100% - 816px)/2 + 28px))}.sub{color:var(--sub);margin:0 0 var(--sp-2);min-height:20px;font-size:var(--fs-sm)}
+section{display:grid;gap:var(--sp-4);grid-template-columns:minmax(0,1fr);margin-top:var(--sp-6)}
+/* 알림 카드(#wk · #upd)는 section 밖이라 간격이 없었다(두 테두리가 붙어 겹선). 위 간격은 section과 같게(24), 둘이 같이 보이면 카드 사이 간격과 같게(16) 둔다 */
+#wk,#upd{margin-top:var(--sp-6)}#wk:not([hidden])+#upd{margin-top:var(--sp-4)}
+.card{background:var(--card);border:1px solid var(--edge-soft);border-radius:var(--r-card);box-shadow:var(--shadow-1);padding:var(--sp-5);display:grid;gap:var(--sp-2);grid-template-columns:minmax(0,1fr);min-width:0}.card p{margin:0;color:var(--sub)}.card b{font-weight:600}
+label{font-size:var(--fs-sm);color:var(--dim)}input,select,textarea{width:100%;min-width:0;min-height:var(--ctl-h);padding:0 var(--sp-3);border:1px solid var(--edge);border-radius:var(--r);font:inherit;font-size:var(--fs-sm);background:var(--card);color:var(--fg);transition:border-color 120ms ease,box-shadow 120ms ease}
+textarea{min-height:64px;padding:var(--sp-2) var(--sp-3);resize:vertical}::placeholder{color:var(--dim)}input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;min-height:0;padding:0;margin:0 6px 0 0;accent-color:var(--brand);vertical-align:-2px}
+button{min-height:var(--ctl-h);padding:0 14px;border:1px solid var(--edge);border-radius:var(--r);background:var(--card);font:inherit;font-size:var(--fs-sm);font-weight:500;cursor:pointer;color:var(--fg);display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1);white-space:nowrap;transition:transform 120ms var(--ease-out),background-color 120ms ease,color 120ms ease,border-color 120ms ease}
+button.p{background:var(--brand);color:var(--on-brand);border-color:var(--brand);font-weight:600}button.s{min-height:var(--ctl-h-sm);padding:0 var(--sp-3);font-size:var(--fs-xs)}button.t{border-color:transparent;background:transparent;color:var(--sub)}
+@media (hover:hover) and (pointer:fine){button:not(.p,.t,:disabled):hover{background:var(--hover);color:var(--fg)}button.p:not(:disabled):hover{background:color-mix(in srgb,var(--brand) 88%,var(--fg))}button.t:not(:disabled):hover{background:var(--tint);color:var(--fg)}}
+button:not(:disabled):active{transform:scale(.97)}
+button:disabled{color:color-mix(in srgb,var(--dim) 70%,var(--bg));border-color:var(--line);background:transparent;cursor:not-allowed}button.p:disabled{background:var(--line);border-color:var(--line);color:var(--dim)}
+a.s{color:var(--brand);font-size:var(--fs-xs)}summary{cursor:pointer;min-height:var(--ctl-h-sm);align-content:center}
+.tabs{display:flex;gap:var(--sp-5);border-bottom:1px solid var(--line)}.tabs button{min-height:var(--ctl-h);padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;background:none;color:var(--sub);font-size:var(--fs-md)}.tabs button:hover{background:none}.tabs button:not(:disabled):active{transform:none}.tabs button[aria-selected=true]{color:var(--fg);font-weight:600;border-bottom-color:var(--brand)}
+.err{font-weight:600;font-size:var(--fs-sm);margin:0}.err:empty{display:none}#e-join{white-space:pre-line}.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--sp-2)}.dim{color:var(--dim);font-size:var(--fs-xs)}.bad{color:var(--t-late)}
+.row{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3);align-items:center;padding:var(--sp-3) 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row .g{flex:1}.row .why{flex:0 0 100%}.row .why:empty{display:none}.why span{display:block}.row select{width:auto;flex:0 1 12rem}code{font:var(--fs-sm) var(--mono)}
+.rmeta{flex:1 1 260px;min-width:0;display:grid;gap:2px}.rhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-1) var(--sp-2)}.rdir{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-2);overflow-wrap:anywhere}.racts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}
+.rmore{position:relative}.rmore>summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;min-height:var(--ctl-h-sm);min-width:var(--ctl-h-sm);padding:0 var(--sp-2);border:1px solid transparent;border-radius:var(--r);background:transparent;color:var(--sub);font-size:var(--fs-md);cursor:pointer;transition:background-color 120ms ease,color 120ms ease}.rmore>summary::-webkit-details-marker{display:none}
+@media (hover:hover) and (pointer:fine){.rmore>summary:hover{background:var(--tint);color:var(--fg)}}.rmore[open]>summary{background:var(--tint);color:var(--fg)}
+.rmore-m{position:absolute;right:0;top:calc(100% + var(--sp-1));z-index:20;min-width:168px;padding:var(--sp-1);background:var(--card);border:1px solid var(--edge-soft);border-radius:var(--r-card);box-shadow:var(--shadow-2);display:grid;gap:2px}
+.rmore-m button{width:100%;justify-content:flex-start;border:0;background:transparent;min-height:var(--ctl-h);padding:0 var(--sp-3);font-size:var(--fs-sm);color:var(--fg);border-radius:var(--r)}
+@media (hover:hover) and (pointer:fine){.rmore-m button:not(:disabled):hover{background:var(--tint)}}
+.col{display:grid;gap:var(--sp-2)}.col p{margin:0}.acts{display:flex;gap:var(--sp-2);flex-wrap:wrap}.acts input{flex:1 1 12rem;width:auto}/* 입력칸 width:100%가 옆 단추를 다음 줄로 밀지 않게 */.bare{border:0;padding:0}.chk{display:flex;gap:var(--sp-1);align-items:center}.pre{white-space:pre-wrap}.near{overflow-wrap:anywhere}
+details.card>summary~:not(:is(p,div,ul):empty),.card>details>summary~:not(:is(p,div,ul):empty),#adm details>summary~:not(:is(p,div,ul):empty){margin-top:var(--sp-2)}.card details details>summary~:not(:is(p,div,ul):empty){margin-top:var(--sp-2)}/* details 안에서는 .card의 gap이 안 먹어 간격을 직접 준다. 빈 칸(아직 글이 없는 상태 글 · 목록)은 간격을 차지하지 않는다 */
+.mcpbox{border-top:1px solid var(--line);padding-top:var(--sp-2);margin-top:var(--sp-2)}.mcpbox .row{padding:var(--sp-2) 0}.mcpbox summary{font-size:var(--fs-xs);color:var(--dim);padding:var(--sp-1) 0}
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:var(--sp-2) var(--sp-3);align-items:center}
+.st{font-size:var(--fs-xs);font-weight:600;color:var(--dim)}.st::before{content:"\25CF\00a0"}.st.ok{color:var(--t-done)}.st.no{color:var(--t-late)}.url{overflow-wrap:anywhere}.tag{display:inline-flex;gap:var(--sp-2);white-space:nowrap}
+/* 이어 붙인 칸(U-40): 바깥 모서리 --r(8), 안쪽 모서리 0 (알약 0개) */
+.pills{display:inline-flex}.pills label{position:relative;display:inline-flex;align-items:center;min-height:var(--ctl-h);padding:0 var(--sp-3);border:1px solid var(--edge);border-radius:0;background:var(--card);font-size:var(--fs-sm);color:var(--sub);cursor:pointer;transition:background-color 120ms ease,color 120ms ease}
+.pills label:first-child{border-radius:var(--r) 0 0 var(--r)}.pills label:last-child{border-radius:0 var(--r) var(--r) 0}.pills label:only-child{border-radius:var(--r)}.pills label+label{margin-left:-1px}
+.pills input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;margin:0;pointer-events:none}
+.pills label:has(input:checked){background:var(--brand);color:var(--on-brand);border-color:var(--brand);font-weight:600;z-index:1}.pills label:has(input:focus-visible){outline:2px solid var(--fg);outline-offset:-2px;z-index:2}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nums>div{display:grid;gap:4px;min-width:0;align-content:start}
+/* 단계 길: 프로필 → 입구 → 로그인 → 프로젝트(시안 entry.html의 .road). 보이기만 한다 */
+.road ol{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.road li{position:relative}
+/* 선은 칸이 아니라 점 가운데에서 다음 점 가운데까지 긋는다: 굵기가 바뀌는 곳이 지금 점 아래에 가려진다. 테두리로 긋는다: 굵기가 배율마다 한 값이다(높이로 그리면 세로 자리의 소수에 따라 1 장치 픽셀 달라진다). 위 18px(점 가운데 9px의 2배) 안에서 자동 여백으로 가운데에 둔다: 브라우저가 맞춘 굵기의 절반만큼 올라가서, 배율이 소수여도 선의 가운데가 점의 가운데에서 장치 픽셀 0.5 안에 놓인다 */
+.road li:not(:last-child)::before{content:"";position:absolute;left:50%;width:100%;top:0;bottom:calc(100% - 18px);height:0;margin:auto 0;border-top:1px solid var(--edge)}.road li.passed::before{border-top:2px solid var(--sub)}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 6px 4px;text-align:center;font-size:13px;color:var(--dim)}
+.stop i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--edge);background:var(--bg);margin-top:2px}.stop b{font-weight:500}.stop small{font-size:12px;color:var(--dim);line-height:16px}
+.stop.done{color:var(--sub)}.stop.done i{background:var(--sub);border-color:var(--sub)}.stop.now{color:var(--fg)}.stop.now b{font-weight:700}.stop.now i{border:2px solid var(--brand);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--brand)}
+/* 입구 고르기: 초대 코드 칸(왼쪽) · 들어간 프로젝트와 입구 열기(오른쪽). 좁으면 한 줄로 쌓고 들어간 프로젝트를 맨 위에 둔다(2026-11-19 사용자 요청) */
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px 20px;align-items:start}.side{display:grid;gap:16px}
+/* 목록은 카드 없이 줄만 둔다(시안 허브). 결정 요청은 왼쪽 막대로 눈에 띄게 한다 */
+.blk-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding-bottom:8px;border-bottom:2px solid var(--fg)}.blk-h b{font-size:16px;font-weight:600}
+#local,#rooms,#hosts{background:none;border:0;padding:0;border-radius:0;box-shadow:none}#adm{display:grid;gap:var(--sp-4);grid-template-columns:minmax(0,1fr)}
+/* 결정 요청의 왼쪽 막대는 테두리로 긋는다: 굵기가 배율마다 한 값이다(안쪽 그림자는 125 · 150%에서 번지고 둥근 모서리를 따라 휜다). 모서리 곡선이 끝나는 곳(안쪽 9px)에서 시작하고 끝난다 */
+#decide{position:relative}#decide::before{content:"";position:absolute;left:0;top:12px;bottom:12px;border-left:3px solid var(--brand)}
+#own-list .row,#exp-body>div{font-size:var(--fs-sm)}#exp-body>div{margin-top:var(--sp-3);padding:var(--sp-3) var(--sp-4);background:var(--bg);border:1px solid var(--edge-soft);border-radius:var(--r-card)}/* 봇 전담 팀 카드: 시안 admin.html의 Orca 줄 */
+.foot{margin-top:var(--sp-6)}
+/* ── 끝과 선 맞추기 ── */
+/* 글 줄 높이를 정수 px로 맞춘다(14px 글 21.7 → 22). 소수 높이가 쌓이면 가로선의 자리와 목록의 선 간격이 1px씩 달라진다. code는 뺀다: 글 줄 안의 code가 그 줄을 키운다 */
+body :not(code){line-height:round(1.55em,1px)}
+/* 선택 칸(select)은 글꼴의 줄 높이 때문에 입력 칸보다 1px 컸다 */
+select{height:var(--ctl-h)}
+/* 접힌 카드 · ⋯ 메뉴: 숨은 내용 칸이 격자 칸 1개를 차지하거나 측정에 잡히지 않게 한다 */
+details.card:not([open]){gap:0}.rmore:not([open])>:not(summary){display:none}
+/* 글꼴의 잉크는 글 상자의 가운데보다 1px쯤 아래에 놓인다(받침 · 괄호가 있는 제목은 2px). 카드 제목을 장치 픽셀 1칸(0.7px는 1칸으로 반올림된다) 올려 잉크의 위아래 여백 차를 1px 안쪽으로 둔다. 배율 1.5 · 1.75에서는 카드 자리가 소수라 올리면 오히려 어긋나서 뺀다(측정) */
+@media (max-resolution:1.3dppx),(min-resolution:1.9dppx){details.card>summary,.card>details>summary{position:relative;top:-.7px}}
+/* 빈 상태 글(role=status)은 접근성 트리에 남기되 자리 · 간격을 차지하지 않는다. 목록의 마지막 줄은 아래 여백이 없다 */
+.card details>p:empty{margin:0;position:absolute}.card details>div>.row:last-child,.card details>.row:not(:has(~ :not(:empty))){padding-bottom:0;border-bottom:0}
+/* 카드 안의 목록(ul)은 위아래 여백을 격자 간격에 맡긴다. 비어 있으면 자리를 차지하지 않는다(펼친 카드의 아래 여백이 카드마다 달랐다) */
+.card ul{margin:0}.card ul:empty{display:none}
+/* 무인 도우미 카드: 빈 결과 글이 [켜기] 단추 뒤에 간격 10px을 남겼다 */
+#hcards .dim:empty{display:none}
+/* 단추가 없는 리더 줄도 단추가 있는 줄과 같은 높이다 */
+#hosts .row{box-sizing:content-box;min-height:var(--ctl-h-sm)}
+/* 빈 안내 글은 자리를 차지하지 않는다(p의 기본 여백과 격자 간격이 붙어 바닥이 68px 비었다). display:none은 쓰지 않는다: role=status 칸을 접근성 트리에 남긴다 */
+#n-home{margin:0}#n-home:empty{position:absolute}
+dialog{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;padding:0;background:var(--card);color:var(--fg);border:1px solid var(--edge-soft);border-radius:var(--r-sheet);box-shadow:var(--shadow-3);transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out)}dialog::backdrop{background:rgba(0,0,0,.38)}@starting-style{dialog[open]{opacity:0;transform:translateY(10px) scale(.97)}}dialog form{display:grid;gap:var(--sp-2);padding:20px 22px 18px}/* 여백을 form이 가져 안쪽 빈 곳 클릭이 바깥(취소)으로 읽히지 않는다 */dialog h3{margin:0}dialog .big{display:block;font-size:var(--fs-xl);line-height:28px;word-break:break-all;padding:var(--sp-2) var(--sp-3)}
+[hidden]{display:none!important}
+/* 단계 제목(h2): 보이는 제목은 지금 글 모양 그대로, 초점을 받아도 테두리를 그리지 않는다. 설정 · 검토 화면에는 앱 알림 카드를 보이지 않는다. 목록 기호는 글 앞의 ✓ ✗ 가 대신한다 */
+h2{margin:0;font-size:inherit;font-weight:700}.card h2,.blk-h h2{font-weight:600}.blk-h h2{font-size:var(--fs-lg)}h2:focus{outline:none}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body:not(:has(#v-home:not([hidden]),#v-choice:not([hidden]))) :is(#wk,#upd){display:none}#perm,#steps,#u-steps{list-style:none;padding:0}
+@media (max-width:1100px),(pointer:coarse),(any-pointer:coarse){button,select,input:not([type=checkbox]):not([type=radio]),summary,.pills label,.rmore>summary{min-height:44px}select,.bar select{height:44px}}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.side{display:contents}#joined{order:-1}}
+@media (max-width:760px){.bar{padding-inline:max(16px,calc((100% - 696px)/2 + 16px))}body:has(#v-choice:not([hidden]),#v-home:not([hidden]),#v-settings:not([hidden]),#v-files:not([hidden])) .bar{padding-inline:16px}main{padding:18px 16px 40px}.stop small{display:none}.stop{font-size:12px;padding:0 2px}.card{padding:16px}}
+@media (max-width:520px){.nums{grid-template-columns:1fr}.pick{grid-template-columns:auto minmax(0,1fr)}}
+</style></head><body><header class="bar"><h1 class="brand"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="8" width="7" height="12" rx="2"/></svg>벗</h1><span class="dim">PC 앱</span><span class="g"></span>
+<select id="theme" aria-label="테마"></select><button id="b-top-set" class="s" type="button" hidden title="설정을 연다">설정 ›</button><button id="dbadge" class="s" type="button" hidden></button></header>
+<main><p class="err" id="e-app" role="alert" hidden></p>
+<p class="sub" id="sub" role="status"></p><nav class="road" aria-label="프로젝트까지의 단계" hidden><ol id="road"></ol></nav>
+<div class="card" id="wk" data-help="app_server_update" hidden role="status"><b>입구가 앱보다 오래됐다</b><p id="wk-m"></p>
+  <div><button class="p" id="wk-go" type="button">입구 업데이트로 가기</button></div></div>
+<div class="card" id="upd" data-help="app_update" hidden role="status"><b id="upd-t"></b><p id="upd-m"></p>
+  <div class="acts"><button class="p" id="upd-go" type="button">지금 업데이트</button><a class="s" id="upd-rel" href="https://github.com/Dawnilove/Beot/releases/latest" target="_blank" rel="noopener" hidden>릴리스 페이지</a><button class="s" id="upd-later" type="button">나중에</button></div></div>
+
+<section id="v-profile" hidden>
+  <form id="f-prof" class="card"><h2 id="pf-t" tabindex="-1"></h2><p id="pf-p"></p>
+    <label for="pn" id="pn-l"></label><input id="pn" maxlength="10" autocomplete="username" spellcheck="false">
+    <label for="pp">비밀번호(8자 이상)</label><input id="pp" type="password" autocomplete="current-password">
+    <div id="pp2box" class="col"><label for="pq">비밀번호 한 번 더</label><input id="pq" type="password" autocomplete="new-password"></div>
+    <button class="p" id="pf-go"></button><button class="s" id="pf-reset" type="button" hidden>비밀번호를 잃었다 · 프로필 지우기</button></form>
+  <p class="err" id="e-prof" role="alert"></p>
+</section>
+
+<section id="v-choice" hidden>
+  <div class="cols">
+  <form id="f-join" class="card" data-help="app_join"><h2 tabindex="-1">기존 입구로 들어가기</h2><p>리더에게 받은 입구 주소, 프로젝트 코드, 초대 코드를 넣으면 팀원으로 프로젝트에 들어간다. 이 PC에 작업 폴더가 생긴다.</p>
+    <label for="jpaste">초대 링크 또는 안내문 붙여 넣기(입구 주소 · 프로젝트 코드 · 초대 코드를 채운다. 어디에도 보내지 않는다)</label><textarea id="jpaste" rows="3" autocomplete="off" spellcheck="false"></textarea><span class="dim" id="jpaste-m" role="status"></span><span class="dim" id="jpaste-s"></span>
+    <details id="jmanual"><summary>직접 넣기</summary>
+    <label for="js">입구 주소</label><input id="js" placeholder="예: beot.example.com" autocomplete="off" spellcheck="false">
+    <label for="jc">프로젝트 코드</label><input id="jc" placeholder="예: amber-river-moss-123" autocomplete="off" spellcheck="false">
+    <label for="ji">초대 코드(입력이 보이지 않는다. 저장하지 않는다. 한 번만 쓸 수 있다)</label><input id="ji" type="password" autocomplete="off"></details>
+    <label>연결할 에이전트(이 PC에서 찾은 것만 체크한다. 들어가면 설정 파일까지 쓴다)</label><div id="ja" class="row"></div>
+    <button class="p" id="b-join">들어가기</button><p class="err" id="e-join" role="alert"></p>
+    <button class="s" id="b-conn" type="button">리더·서버장이면: 입구 주소로 계정 로그인</button></form>
+  <div class="side">
+  <div class="card" id="joined"></div><!-- 다시 접속할 때 가장 먼저 찾는 곳이라 좁은 화면에서는 맨 위(2026-11-19 사용자 요청) -->
+  <div class="card" data-help="app_new_server"><b>새 입구 만들기</b><p>내 도메인과 Cloudflare 토큰으로 입구(서버장의 접속 창구)를 만든다. 서버장이 되고 리더도 겸한다.</p>
+    <div><button id="b-new" type="button" class="s">입구 열기</button></div></div>
+  </div></div>
+</section>
+
+<section id="v-settings" hidden>
+  <div class="top"><h2 tabindex="-1">설정</h2><span class="acts"><button class="s" id="b-help" type="button" data-help-toggle title="켜면 화면의 기능을 눌러 설명을 본다">도움말</button><button class="s" id="b-setback" type="button">뒤로</button></span></div>
+  <div class="card" data-help="app_account"><details data-fold="acct" open><summary><b>계정</b></summary>
+    <div class="row"><span>프로필 <b id="st-pf"></b></span><span class="g"></span><button class="s" id="st-pfreset" type="button">프로필 지우기</button></div>
+    <div class="row"><span id="st-acc"></span><span class="g"></span><button class="s" id="st-out" type="button">로그아웃</button></div>
+  <div class="row bare" data-help="app_update"><label class="dim chk"><input id="upd-on" type="checkbox"> 새 버전이 나오면 자동으로 업데이트한다(<span id="upd-ver"></span>)</label>
+    <button class="s" id="upd-now" type="button">지금 확인</button><span class="dim" id="upd-res" role="status"></span></div>
+  <div class="row bare" id="auto-row" data-help="app_autostart" hidden><label class="dim chk"><input id="auto-on" type="checkbox"> Windows를 켜면 벗을 트레이로 켠다(프로젝트는 켜지 않는다)</label><span class="dim" id="auto-res" role="status"></span></div>
+  <div class="row bare"><span class="dim">앱 기록(app.log · cleanup.log). 프로젝트 기록은 내 프로젝트 카드, 무인 도우미 기록은 에이전트 연결의 [더 보기]에 있다</span><span class="g"></span><button class="s" id="log-app" type="button">기록 폴더 열기</button></div></details></div>
+  <div class="card" id="c-own" data-help="app_owner"><details data-fold="c-own"><summary><b>내 프로젝트에 에이전트 연결 (리더)</b></summary>
+    <p>리더가 쓰는 에이전트(Claude Code 등)를 내 프로젝트에 연결한다. 리더 에이전트 토큰을 만들어 작업 폴더(<code>~/Beot/&lt;프로젝트&gt;-owner</code>)에 둔다. 토큰은 화면에 보이지 않고 90일 뒤 만료된다. 이 토큰은 리더 권한 전부를 가진다. 새로 만들면 이전 토큰은 끊긴다. 프로젝트가 켜져 있어야 한다.</p>
+    <div id="own-list"></div><p class="dim" id="own-m" role="status"></p></details></div>
+  <div class="card" id="c-exp"><details data-fold="c-exp"><summary><b>실험 기능</b><span id="exp-on" class="dim"></span></summary>
+    <p class="dim">아직 시험 중인 기능이다. 켜 둔 것이 있으면 제목에 "켜짐"이 보인다.</p>
+    <div id="exp-body"></div></details></div>
+  <div class="card" data-help="app_token"><details data-fold="token"><summary><b>토큰 등록 (다른 PC에서 받은 연결)</b></summary>
+    <p>다른 PC의 프로젝트 화면에서 [내 토큰 받기]로 만든 연결 링크를 붙여 넣는다. 프로젝트에 접속해 확인한 뒤 토큰을 이 PC의 사용자 환경 변수에 저장하고 에이전트 연결 파일을 쓴다. 새 토큰을 받으면 다른 PC의 토큰은 끊긴다. 환경 변수는 같은 Windows 사용자의 모든 프로그램이 읽을 수 있다. 공용 PC에서는 쓰지 않는다.</p>
+    <p>프로젝트 주소가 바뀌었을 때도(리더가 프로젝트를 닫았다가 다시 켬) 이 칸에 새 연결 링크를 붙여 넣는다. 들어와 있던 작업 폴더를 새 주소로 다시 잇는다.</p>
+    <form id="f-tok" class="col"><label for="tk-link">연결 링크 (입력이 보이지 않는다)</label><input id="tk-link" type="password" autocomplete="off" spellcheck="false" placeholder="https://r-….example.com/ui#t=…">
+      <div class="row bare"><button class="p" type="submit">등록</button></div></form>
+    <p class="dim" id="tk-m" role="status"></p></details></div>
+  <div class="card" id="c-apikey" data-help="app_apikey"><details data-fold="c-apikey"><summary><b>에이전트 API 키 (이 PC)</b></summary>
+    <p class="err">Console의 자동 충전을 끈다. 켜 두면 키가 샐 때 돈이 계속 나간다. 내 전역 Claude 설정(<code>~/.claude/settings.json</code>)의 허용 규칙 · 훅 · 환경 변수는 무인 실행에도 실린다.</p>
+    <details><summary class="dim">설명 보기</summary>
+      <p>Claude 무인 도우미가 구독 로그인 대신 API 키로 일한다. 구독에 포함된 API 크레딧(Max · Ultra · Team)을 쓴다. 키와 예산은 이 PC의 Windows 사용자만 푸는 방식(DPAPI)으로 저장하고 프로젝트 서버로 보내지 않는다. 금액은 이 PC에서 벗이 센 추정이다.</p>
+      <p class="dim">에이전트: <b>claude</b> (Codex · Antigravity는 아직 구독 모드만 된다)</p></details>
+    <div id="f-apikey" class="col"><label for="ak-key">API 키 (입력이 보이지 않는다)</label><input id="ak-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+      <label for="ak-credit">월 크레딧</label><select id="ak-credit"><option value="">직접 입력(Team 등)</option><option value="100">Max 100달러</option><option value="200">Ultra 200달러</option></select>
+      <div class="nums"><div><label for="ak-budget">월 예산(달러)</label><input id="ak-budget" type="number" min="0.01" step="0.01"></div>
+        <div><label for="ak-run">실행 1번 상한(달러)</label><input id="ak-run" type="number" min="0.01" step="0.01" value="1"></div>
+        <div><label for="ak-day">청구일</label><input id="ak-day" type="number" min="1" max="28" step="1" value="1"></div></div>
+      <span class="dim">이 날 누계를 0으로 돌린다. claude.ai 구독의 청구일과 맞춘다. 바꾸면 이번 달 누계를 0부터 다시 센다</span>
+      <span class="dim" id="ak-mode-l">모드</span>
+      <div class="pills" role="radiogroup" aria-labelledby="ak-mode-l"><label><input type="radio" name="ak-mode" id="ak-m-key" value="key" checked>API 키</label><label><input type="radio" name="ak-mode" id="ak-m-sub" value="sub">구독</label></div>
+      <div class="row bare"><button class="p" id="ak-save" type="button">저장</button><button class="s" id="ak-drop" type="button">키 지우기</button></div></div>
+    <p class="dim" id="ak-st" role="status"></p><p class="dim" id="ak-m" role="status"></p></details></div>
+  <div class="card" id="c-mcp" data-help="app_mcp"><details data-fold="c-mcp"><summary><b>에이전트 연결</b></summary>
+    <p>에이전트와 프로젝트를 고르고 설정을 쓴다. 프로젝트 토큰은 작업 폴더에 있는 값을 쓰고 화면에 보이지 않는다.</p>
+    <p class="dim">에이전트(앱 세션의 <code>/벗 연결</code> 포함)는 팀원 작업 폴더에서 연다. 다른 폴더에서 열면 명령이 없다고 나온다. 폴더는 프로젝트 줄의 [더 보기] → [작업 폴더 열기]로 찾는다.</p>
+    <div class="pick"><label for="mcp-agent">에이전트</label><select id="mcp-agent"></select><label for="mcp-room">프로젝트</label><select id="mcp-room"></select></div>
+    <div class="row bare"><button class="s" id="mcp-write" type="button">설정 쓰기</button><button class="s" id="mcp-open" type="button">열기</button><button class="s" id="mcp-cmd" type="button">명령 복사</button><span class="g"></span><button class="s" id="mcp-chk" type="button">연결 확인</button></div>
+    <p class="dim" id="mcp-m" role="status"></p>
+    <div id="mcp-list"></div></details></div>
+  <div class="card" id="c-notion" data-help="app_notion"><details data-fold="c-notion"><summary><b>Notion 연결</b></summary>
+    <p>에이전트가 Notion 페이지를 읽고 쓰게 한다. Notion 로그인과 권한 허용은 에이전트에서 직접 한다. 벗은 Notion 토큰을 다루지 않는다.</p>
+    <div class="row"><button class="s" id="nt-claude" type="button">Claude Code에 Notion 추가</button><button class="s" id="nt-cmd" type="button">명령 복사</button><button class="s" id="nt-url-btn" type="button">주소 복사</button></div>
+    <p class="dim" id="nt-m"></p>
+    <p class="dim">추가한 뒤 Claude Code를 열고 <code>/mcp</code>에서 notion을 골라 로그인한다. 다른 에이전트는 주소(유형 http)를 그 에이전트의 MCP 설정에 넣는다.</p></details></div>
+  <p class="err" id="e-set" role="alert"></p>
+</section>
+
+<section id="v-files" hidden>
+  <div class="top"><h2 id="fl-t" tabindex="-1">검토 대기</h2><button class="s" id="b-filesback" type="button">뒤로</button></div>
+  <div class="card"><b>검토 대기</b><p>팀원이 [완료]로 제출한 일이다. 승인하면 원본에 합쳐진다.</p><div id="rlist"></div></div>
+  <p class="err" id="e-files" role="alert"></p>
+</section>
+
+<section id="v-new" hidden>
+  <div class="top"><h2 tabindex="-1">새 입구 만들기</h2><button class="s" id="b-newback" type="button">뒤로</button></div>
+  <div class="card" id="n1"><b>1. Cloudflare 토큰</b>
+    <p>[토큰 만들기]를 누르면 Cloudflare가 열린다. 권한이 미리 골라져 있다. [계속] → [토큰 만들기]를 누르고 값을 복사해 아래에 붙여 넣는다. 토큰은 파일에 저장하지 않는다.</p>
+    <div><button id="b-open" type="button">토큰 만들기 (Cloudflare 열기)</button></div>
+    <label for="tok">토큰 (입력이 보이지 않는다)</label><input id="tok" type="password" autocomplete="off" spellcheck="false">
+    <button id="b-ver" class="p" type="button">확인</button><p class="err" id="m1" role="alert"></p></div>
+  <div class="card" id="n2" hidden><b>2. 도메인과 설치</b>
+    <label for="nd">도메인 (Cloudflare에서 사용 중인 것)</label><select id="nd"></select><ul id="perm"></ul>
+    <div id="subbox" hidden><label for="nsub">workers.dev 이름 (이 계정에 아직 없다. 영문 소문자·숫자·-)</label><input id="nsub" autocomplete="off"></div>
+    <label for="days">프로젝트 만료 일수 (리더 PC가 알림을 안 보내면 이 기간 뒤 프로젝트를 닫는다)</label><input id="days" type="number" min="1" max="365" value="14">
+    <button id="b-set" class="p" type="button" disabled>설치</button><ul id="steps"></ul><p class="err" id="m2" role="alert"></p></div>
+  <form id="n3" class="card" hidden><b>3. 서버장 계정</b><p>서버장 계정은 리더 권한도 가진다. 만들면 바로 들어간다.</p>
+    <label for="an">닉네임(영문·숫자·-·_ 2~10자)</label><input id="an" maxlength="10" autocomplete="username">
+    <label for="ap">비밀번호(8자 이상. 비우면 프로필 비밀번호)</label><input id="ap" type="password" autocomplete="new-password"><button class="p">계정 만들기</button><p class="err" id="m3" role="alert"></p></form>
+</section>
+
+<section id="v-auth" hidden>
+  <h2 class="vh" tabindex="-1">입구 로그인</h2>
+  <div class="top"><span class="dim">입구 <b id="dn"></b></span><button class="s" id="b-forget" type="button">입구 바꾸기</button></div>
+  <div class="tabs" role="tablist"><button id="t-login" role="tab" aria-selected="true" type="button">로그인</button><button id="t-reg" role="tab" aria-selected="false" type="button">처음이면 · 계정 만들기</button></div>
+  <form id="f-login" class="card"><label for="ln">닉네임</label><input id="ln" autocomplete="username"><label for="lp">비밀번호(비우면 프로필 비밀번호)</label><input id="lp" type="password" autocomplete="current-password"><label class="dim chk"><input id="lr" type="checkbox">로그인 유지(이 PC에서 비밀번호 없이 들어간다. 공용 PC에서는 끈다)</label><button class="p">로그인</button></form>
+  <form id="f-reg" class="card" hidden><p>리더 토큰(<code>bh_</code>로 시작)은 서버장에게 받는다. 계정은 한 번만 만든다.</p>
+    <label for="rn">새 닉네임(영문·숫자·-·_ 2~10자)</label><input id="rn" maxlength="10" autocomplete="username">
+    <label for="rp">새 비밀번호(8자 이상. 비우면 프로필 비밀번호)</label><input id="rp" type="password" autocomplete="new-password">
+    <label for="rc">리더 토큰</label><input id="rc" type="password" autocomplete="off"><button class="p">계정 만들기</button></form>
+  <details class="card"><summary class="dim">서버장 비밀번호를 잃었다</summary>
+    <form id="f-reset" class="col"><p>서버장 PC에서만 된다. 이 PC의 관리 토큰으로 새 비밀번호를 정하고 바로 들어간다.</p>
+      <label for="xp">새 비밀번호(8자 이상)</label><input id="xp" type="password" autocomplete="new-password"><button>비밀번호 다시 정하기</button></form></details>
+  <p class="err" id="e-auth" role="alert"></p>
+</section>
+
+<section id="v-home" hidden>
+  <div class="top"><button class="s" id="b-prof" type="button" title="설정을 연다">계정 <b id="hn"></b> <span class="dim" id="hk"></span> ›</button><button class="s" id="b-out" type="button">로그아웃</button></div>
+  <div class="card" id="decide" data-help="app_decide" hidden></div>
+  <div class="blk-h"><h2 tabindex="-1">이 PC의 프로젝트</h2><span class="dim">프로젝트마다 따로 켜고 끈다</span></div>
+  <div class="card" id="local" data-help="app_local"></div>
+  <details class="card" id="newroom" data-help="app_newroom"><summary><b>새 프로젝트 만들기</b></summary>
+    <form id="f-room" class="col">
+      <label for="rm">프로젝트 이름(영문·숫자·-·_ 32자까지)</label><input id="rm" maxlength="32" autocomplete="off">
+      <label for="rj">팀원 폴더 이름(선택. 팀원 PC의 작업 폴더 이름. 비우면 프로젝트 이름)</label><input id="rj" maxlength="32" autocomplete="off">
+      <label for="rg">자료 공유 방식</label><select id="rg"><option value="github">GitHub(공개 저장소)</option><option value="local" selected>로컬 보관(원본 파일을 이 PC에 두고 [파일] 탭에서 관리한다)</option></select>
+      <div id="gh" class="col" hidden><label for="rr">GitHub 저장소(소유자/이름, 공개이고 README가 있어야 한다)</label><input id="rr" autocomplete="off">
+        <label for="rt">GitHub 토큰(입력이 보이지 않는다. 이 PC의 사용자 환경 변수에만 저장한다)</label><input id="rt" type="password" autocomplete="off">
+        <label><input id="rpub" type="checkbox"> 계획서와 지시서가 공개 저장소에 들어가는 것을 확인한다</label></div>
+      <label for="rs">저장 폴더(선택, 비우면 기본 위치)</label>
+      <div class="acts"><input id="rs" placeholder="예: D:\BeotData\amber" autocomplete="off" spellcheck="false"><button class="s" id="rsp" type="button">폴더 고르기</button></div>
+      <p class="dim">프로젝트 데이터(room.db)와 원본 파일이 이 폴더에 쌓인다. 비어 있는 폴더를 고른다. 만든 뒤에 옮기려면 프로젝트를 끈 다음 폴더를 직접 옮긴다.</p>
+      <button class="p">만들고 켜기</button></form></details>
+  <div id="adm" hidden>
+    <div class="blk-h"><b>리더 관리</b><span class="dim">서버장만 보인다</span></div>
+    <div class="card" id="hosts" data-help="app_hosts"></div>
+    <details class="card" data-help="app_hosts"><summary><b>새 리더 초대</b></summary>
+      <form id="f-host" class="col"><label for="hnm">리더 닉네임(영문·숫자·-·_ 32자까지)</label><input id="hnm" maxlength="32" autocomplete="off">
+        <label for="hmx">동시에 열 수 있는 프로젝트 수(1~20)</label><input id="hmx" type="number" min="1" max="20" value="2"><button class="p">리더 토큰 만들기</button></form>
+      <div id="hkey" hidden class="col"><span class="dim">리더 토큰(bh_…). 이 창을 벗어나면 다시 볼 수 없다. 리더에게 안전하게 전달한다. 채팅에 남기지 않는다.</span><code id="hkv"></code>
+        <span class="dim" id="hke"></span><button class="s" id="hcp" type="button">복사</button></div></details>
+    <details class="card" id="upd-srv" data-help="app_server_update"><summary><b>입구 업데이트</b></summary>
+      <div class="col"><p>새 버전의 입구를 올린다. 계정과 프로젝트 데이터는 지워지지 않는다. Cloudflare 토큰이 필요하다. 토큰은 파일에 저장하지 않는다.</p>
+        <div><button class="s" id="u-open" type="button">토큰 만들기 (Cloudflare 열기)</button></div>
+        <label for="u-tok">토큰 (입력이 보이지 않는다)</label><input id="u-tok" type="password" autocomplete="off" spellcheck="false">
+        <button class="p" id="u-go" type="button">업데이트</button><ul id="u-steps"></ul><p class="err" id="u-m" role="alert"></p></div></details>
+  </div>
+  <div class="blk-h"><b>입구에 등록된 내 프로젝트</b><span class="dim" id="cnt"></span></div>
+  <div class="card" id="rooms" data-help="app_rooms"></div>
+  <p class="dim" id="n-home" role="status"></p>
+  <p class="err" id="e-home" role="alert"></p>
+  <div class="card" id="hcards" data-help="app_helper" hidden role="status"></div>
+</section>
+
+<p class="dim foot">창을 닫아도 앱은 알림 영역(시계 옆) 아이콘에 남는다. 끝내려면 아이콘을 우클릭 → 종료.</p>
+<script>
+var NONCE="__NONCE__",$=function(i){return document.getElementById(i)},TITLE="벗";
+async function api0(action,body){var r;try{r=await fetch("/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({action:action,nonce:NONCE},body||{}))})}catch(e){throw new Error("앱에 닿지 않았다. 잠시 뒤 다시 한다. 쓰던 글은 칸에 남아 있다")}if(!r.ok)throw new Error("앱 응답 "+r.status);var j=await r.json();$("e-app").hidden=true;return j}
+// 잡지 않은 실패(앱 백엔드가 꺼짐 · 응답 오류)를 한 줄로 보인다(A5). 3초 주기가 조용히 멈추지 않게 한다. 다음 성공 응답이 지운다
+window.addEventListener("unhandledrejection",function(e){var m=$("e-app");m.textContent="앱 오류: "+((e.reason&&e.reason.message)||e.reason)+". 계속되면 앱을 다시 켠다(기록: 설정 > 기록 폴더 열기)";m.hidden=false});
+// 프로젝트 로그인 실패(need_password)면 프로젝트 비밀번호를 1번 묻고 원래 호출을 1번 다시 한다. 복구 명령(recover)은 보이기만 한다. 결정 대기는 묻지 않는다(decideLoop가 버튼을 띄운다)
+async function api(action,body){var r=await api0(action,body),n=body&&(body.name||body.room);
+  if(r&&r.recover)await pwBox((r.error||"")+". 프로젝트 서버 PC에서 이 명령으로 리더의 프로젝트 비밀번호를 정한다",r.recover);
+  else if(r&&r.need_password&&n&&action!=="decide_wait"&&await roomPassword(n))r=await api0(action,body);
+  else if(r&&r.need_profile&&action!=="decide_wait"&&await profilePassword())r=await api0(action,body);return r}
+// A74: 프로필 비밀번호가 메모리에 없으면(앱을 다시 켬 등) 비밀번호 창을 바로 띄운다. 다른 화면으로 보내지 않는다
+async function profilePassword(){var pw=await pwBox(PNICK+" 프로필 비밀번호를 넣는다");if(!pw)return false;var x=await api0("profile_login",{nick:PNICK,password:pw});if(x.error){$("e-home").textContent=x.error;return false}return true}
+// A70: 결과 · 거부 문구를 누른 버튼 바로 뒤에 둔다(멀리 있는 칸에 쓰면 보이지 않는다. M2 발견 1 · 7)
+function near(b){var s=b.nextSibling;if(!s||!s.classList||!s.classList.contains("near")){s=mk("span","","dim near");b.after(s)}return s}
+var NOTE={};  // 프로젝트 이름 → 다음 목록 그리기 때 그 프로젝트 줄에 보일 결과 문구(목록을 다시 그려도 사라지지 않게)
+// 앱 안 대화 상자(브라우저 prompt · confirm 대신). big: 큰 글로 보일 주소 · 경로. ask면 입력 글을, 아니면 true를 돌려준다. 취소는 null. 확인 단추가 기본 선택이 아니다(취소에 포커스)
+function askBox(msg,big,ask,okText,def){return new Promise(function(done){var d=document.createElement("dialog"),f=document.createElement("form"),i=document.createElement("input"),ok=mk("button",okText||"확인","p"),no=mk("button","취소","s");
+  var opener=document.activeElement,title=mk("p",msg,"pre");title.id="ask-title";d.setAttribute("aria-labelledby",title.id);i.setAttribute("aria-label","입력");if(def)i.value=def;
+  ok.type="submit";no.type="button";no.onclick=function(){d.close()};f.onsubmit=function(e){e.preventDefault();d.close("ok")};d.onclick=function(e){if(e.target===d)d.close()};  // 바깥(backdrop) 클릭은 취소다
+  f.append(title);if(big)f.append(mk("code",big,"big"));if(ask)f.append(i);f.append(ok,no);d.append(f);
+  d.onclose=function(){var v=d.returnValue==="ok"?(ask?i.value:true):null;d.remove();if(opener&&opener.focus&&document.contains(opener))opener.focus();done(v)};document.body.append(d);d.showModal();if(ask)i.focus();else no.focus()})}
+function pwBox(msg,cmd){return new Promise(function(done){var d=document.createElement("dialog"),f=document.createElement("form"),i=document.createElement("input"),ok=mk("button",cmd?"닫기":"로그인","s"),no=mk("button","취소","s");
+  var title=mk("p",msg);title.id="pw-title";d.setAttribute("aria-labelledby",title.id);i.setAttribute("aria-label",cmd?"복구 명령":"비밀번호");
+  i.type=cmd?"text":"password";if(cmd){i.readOnly=true;i.value=cmd}no.type="button";no.onclick=function(){d.close()};
+  f.onsubmit=function(e){e.preventDefault();d.close("ok")};f.append(title,i,ok);if(!cmd)f.append(no);d.append(f);
+  d.onclose=function(){var v=d.returnValue==="ok"&&!cmd?i.value:null;d.remove();done(v)};document.body.append(d);d.showModal();if(cmd)i.select()})}
+async function roomPassword(name){var pw=await pwBox(name+" 프로젝트의 리더 비밀번호를 넣는다(프로필 비밀번호와 다르다)");if(!pw)return false;
+  var x=await api0("room_password",{name:name,password:pw});if(x.recover){await pwBox(x.error+". 프로젝트 서버 PC에서 이 명령으로 리더의 프로젝트 비밀번호를 정한다",x.recover);return false}
+  if(x.error){$("e-home").textContent=x.error;return false}return true}
+var PROF=false,PNICK="",SIGNED=false,CUR="",setFrom="home";
+// 단계 길(시안 entry.html): 프로필 → 입구 → 로그인 → 프로젝트. 지금 화면이 어디인지 보이기만 한다. 설정 · 검토 화면에서는 숨긴다
+var ROAD=[["프로필","이 PC 열기"],["입구","초대 · 새 입구"],["로그인","닉네임 · 비밀번호"],["프로젝트","켜고 고른다"]],STOP={profile:0,choice:1,"new":1,auth:2,home:3};
+function roadAt(w){return Object.prototype.hasOwnProperty.call(STOP,w)?STOP[w]:-1}  // 길에 없는 화면은 -1
+function drawRoad(w){var c=roadAt(w),ol=$("road");ol.parentNode.hidden=c<0;ol.replaceChildren();if(c<0)return;
+  ROAD.forEach(function(s,i){var li=mk("li","",i<c?"passed":""),d=mk("div","","stop"+(i<c?" done":i===c?" now":""));if(i===c)li.setAttribute("aria-current","step");d.append(mk("i",""),mk("b",s[0]),mk("small",s[1]));li.append(d);ol.append(li)})}
+// 테마: 첫 그림 전의 적용은 theme.js가 한다(서버가 <head>에 끼운다). 여기는 고른 값을 저장만 한다. 앱 창과 프로젝트 화면은 저장소가 따로다(설계 6.2절)
+(function(){var s=$("theme"),root=document.documentElement;[["mun-meok","먹 (墨)"],["mun-hanji","한지 (紙)"],["mun-but","붓 (筆)"],["mun-byeoru","벼루 (硯)"]].forEach(function(t){var o=document.createElement("option");o.value=t[0];o.textContent=t[1];s.append(o)});
+  s.value=root.dataset.theme||"mun-meok";s.onchange=function(){root.dataset.theme=s.value;try{localStorage.setItem("beot-theme-v5",s.value)}catch(e){}}})();
+var SUBS={choice:"팀원이면 받은 초대 링크를 붙인다. 리더면 입구 주소로 로그인한다. 입구가 없으면 새로 연다.","new":"새 입구를 만든다.",auth:"입구의 닉네임과 비밀번호로 로그인한다."};  // 프로필 · 설정 · 파일 화면은 부른 쪽이 정한다
+function show(w){var moved=w!==CUR;CUR=w;drawRoad(w);if(w==="home")$("sub").textContent=DOM;else if(SUBS[w])$("sub").textContent=SUBS[w];else if(w==="settings"||w==="files")$("sub").textContent="";["profile","choice","new","auth","home","files","settings"].forEach(function(k){$("v-"+k).hidden=k!==w});$("b-top-set").hidden=!(PROF&&(w==="choice"||w==="auth"));if(w==="choice")$("f-join").closest(".cols").after($("hcards"));else if(w==="home")$("e-home").after($("hcards"));
+  if(moved)stepFocus(w)}  // 카드는 방금 한 일 줄 바로 아래에 둔다(맨 위에 끼면 내용이 밀린다). 입구 고르기의 오류 줄은 [들어가기] 아래 카드 안이라 카드는 그 칸들 바로 아래에 둔다
+// 단계가 바뀌면 그 단계의 제목(h2)으로 초점을 옮기고 창 제목을 맞춘다. 같은 단계를 다시 그릴 때는 초점을 건드리지 않는다
+function stepFocus(w){var h=$("v-"+w).querySelector("h2");if(!h)return;TITLE="벗 · "+h.textContent;document.title=TITLE;h.focus()}
+function tab(reg){$("t-login").setAttribute("aria-selected",!reg);$("t-reg").setAttribute("aria-selected",reg);$("f-login").hidden=reg;$("f-reg").hidden=!reg;$("e-auth").textContent=""}
+async function render(s){
+  SIGNED=!!s.signed_in;helperCards();
+  if(!s.domain){show("choice");loadJoined();return}
+  if(!s.signed_in){$("dn").textContent=s.domain;if((s.last_nick||PNICK)&&!$("ln").value)$("ln").value=s.last_nick||PNICK;if(PNICK&&!$("rn").value)$("rn").value=PNICK;show("auth");return}
+  DOM=s.domain;$("hn").textContent=s.nick;$("hk").textContent=s.kind==="admin"?"서버장 · 리더":"리더";if(s.kind==="admin")wkCheck();else $("wk").hidden=true;show("home");
+  $("adm").hidden=s.kind!=="admin";if(s.kind==="admin")loadHosts();loadLocal(true);decideLoop();return loadRooms()}
+async function loadRooms(){var j=await api("rooms");if(j.expired){return render(await api("state"))}
+  if(j.error){$("e-home").textContent=j.error;return}
+  $("e-home").textContent="";$("cnt").textContent="동시 프로젝트 "+j.rooms.length+" / "+j.max_rooms;var L=$("rooms");L.replaceChildren();
+  if(!j.rooms.length){var e=document.createElement("p");e.textContent="아직 프로젝트가 없다.";L.append(e)}
+  j.rooms.forEach(function(r){var row=document.createElement("div");row.className="row";var b=document.createElement("b");b.textContent=r.name||"(이름 없음)";var c=document.createElement("code");c.textContent=r.code;
+    var s2=document.createElement("span");s2.className="dim";s2.textContent=(r.online?"입구에서 닿음":"입구에서 닿지 않음")+" · 만료까지 "+r.expires_in_days+"일";s2.title="입구가 이 프로젝트의 주소로 닿는지 본 결과다. 이 PC에서 켠 상태(위 목록의 켜짐 · 꺼짐)와 다르다";row.append(b,c,s2);L.append(row)})}
+function mk(t,txt,cls){var e=document.createElement(t);e.textContent=txt;if(cls)e.className=cls;return e}
+async function act(name,action,label){$("e-home").textContent=label+" 중...";delete NOTE[name];var r=await api(action,{name:name});if(r.expired)return render(await api("state"));
+  $("e-home").textContent="";if(r.error)NOTE[name]={text:r.error,keep:1};  // keep: 거부 글은 줄에 남는다(다음 동작을 누르거나 프로젝트가 켜질 때까지)
+  else if(r.note)NOTE[name]={text:r.note};await loadLocal(true);loadRooms();return r}
+var lastLocal="";
+function closeMore(d){var had=d.contains(document.activeElement);d.open=false;if(had){var s=d.querySelector("summary");if(s)s.focus()}}
+document.addEventListener("click",function(e){document.querySelectorAll(".rmore[open]").forEach(function(d){if(!d.contains(e.target))d.open=false})});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll(".rmore[open]").forEach(closeMore)});
+async function loadLocal(force){var j=await api("local_rooms");if(!j.rooms)return;if(j.notice)$("n-home").textContent=j.notice;var key=JSON.stringify(j.rooms);if(!force&&key===lastLocal)return;lastLocal=key;var L=$("local");L.replaceChildren();
+  if(!j.rooms.length)L.append(mk("p","이 PC에 만든 프로젝트가 없다. 아래에서 새 프로젝트를 만든다."));
+  var anyOn=j.rooms.some(function(x){return x.on}),primaryUsed=false;
+  j.rooms.forEach(function(r){var row=mk("div","","row"),meta=mk("div","","rmeta"),head=mk("div","","rhead"),dir=mk("div","","dim rdir"),sz=mk("span","","dim");
+    head.append(mk("b",r.name),mk("code",r.code||"(프로젝트 코드 없음)"),mk("span",(r.on?"켜짐":r.waiting_port?"대기 중":"꺼짐")+(r.server?" · "+r.server:""),"dim"));
+    dir.append(mk("span","저장 폴더: "+r.dir+(r.custom_dir?"":" (기본)")),sz);meta.append(head,dir);
+    var why=mk("div","","why"),acts=mk("div","","racts");row.append(meta,why,acts);  // 프로젝트 1개 = .row 1개(U-30). 이유 글은 상태 바로 아래
+    function btn(t,fn,cls){var b=mk("button",t,cls||"s");b.type="button";b.onclick=fn;b.disabled=!!r.problem&&t==="켜기";if(b.disabled)b.title=r.problem;acts.append(b)}  // 저장 위치가 없으면 켜도 실패한다
+    var more=document.createElement("details");more.className="rmore";var ms=mk("summary","⋯");ms.setAttribute("aria-label",r.name+" 더 보기");var mm=mk("div","","rmore-m");more.append(ms,mm);
+    function mbtn(t,fn,title){var b=mk("button",t);b.type="button";if(title)b.title=title;b.onclick=function(){closeMore(more);return fn.call(this)};mm.append(b)}
+    if(r.on){var pCls=!primaryUsed?"p s":"s";primaryUsed=true;btn("프로젝트 화면 열기",function(){goRoom(r.name,"")},pCls);btn("팀원 초대",function(){goRoom(r.name,"members")});if(r.git==="local")btn("파일",function(){goRoom(r.name,"files")});if(r.git==="local")btn("검토 대기",function(){openFiles(r.name)});mbtn("끄기",function(){act(r.name,"room_stop","끄는")})}
+    else{var sCls=!anyOn&&!primaryUsed&&!r.problem?"p s":"s";if(sCls==="p s")primaryUsed=true;btn(r.waiting_port?"지금 다시 켜기":"켜기",async function(){var x=await act(r.name,"room_start","켜는");if(x&&x.helper)ownerCard(r.name,x.helper)},sCls)}
+    if(!r.on)mbtn("삭제",async function(){var t=await askBox("이 PC의 프로젝트 "+r.name+" 의 설정과 데이터를 지운다. 되돌릴 수 없다."+String.fromCharCode(10)+"지우려면 프로젝트 이름을 그대로 입력한다.","",true,"지운다");if(t===null)return;sz.textContent="지우는 중...";var x=await api("room_delete",{name:r.name,confirm:t});if(x.expired)return render(await api("state"));if(x.error)NOTE[r.name]={text:x.error,stop:x.running};await loadLocal(true);loadRooms()});
+    if(r.problem){why.append(mk("span",r.problem,"dim near"));btn("저장 위치 바꾸기",async function(){var d=await askBox("옮겨 둔 저장 폴더의 전체 경로를 넣는다(room.db가 있는 폴더).","",true);if(!d)return;var p=await api("room_relink",{name:r.name,dir:d});if(p.error)return askBox(p.error);
+      if(p.size==null)return askBox("그 폴더에 room.db가 없다: "+p.path);
+      if(!await askBox("이 파일로 저장 위치를 바꾼다. 크기: "+fmt(p.size)+" · 고친 때: "+new Date(p.mtime*1000).toLocaleString()+" · "+(p.owner_ok===true?"리더가 이 DB에 있다.":p.owner_ok===false?"주의: 리더가 이 DB에 없다. 다른 프로젝트의 DB일 수 있다.":"리더를 확인하지 못했다.")+" 바꿔도 프로젝트는 켜지지 않는다. 바꾼 뒤 [켜기]를 누른다.",p.path,false,"바꾼다"))return;
+      var x=await api("room_relink",{name:r.name,dir:d,confirm:true});if(x.error)return askBox(x.error);await loadLocal(true)})}
+    if(r.waiting_port)why.append(mk("span","포트 "+r.waiting_port+"을 다른 프로그램이 쓴다. 5분마다 다시 본다.","dim near"));
+    var n=NOTE[r.name];if(n&&n.keep&&r.on)delete NOTE[r.name];else if(n){if(!n.keep)delete NOTE[r.name];why.append(mk("span",n.text,"dim near"));if(n.stop&&!r.on)btn("끄기",function(){act(r.name,"room_stop","끄는")})}
+    if(r.code)mbtn("프로젝트 닫기",async function(){if(await askBox(r.name+" 프로젝트를 닫는다. 팀원이 더 들어오지 못한다. 프로젝트 데이터는 이 PC에 남는다. 닫았다가 다시 켜면 옛 주소를 다시 쓰려고 한다(입구가 rev 4 이상이고 닫은 지 90일 안). 못 쓰면 새 주소가 나오고 팀원은 모두 [토큰 등록]으로 다시 잇는다(데이터는 그대로). 프로젝트 코드는 늘 새로 나온다(이미 들어온 팀원은 프로젝트 코드를 쓰지 않는다).","",false,"닫는다"))act(r.name,"room_close","닫는")});
+    mbtn("용량 보기",async function(){sz.textContent="· 계산 중...";var x=await api("room_size",{name:r.name});sz.textContent="· "+(x.error||fmt(x.bytes))});
+    mbtn("기록 열기",function(){logOpen({which:"room",name:r.name},sz)},"server.log · tunnel.log가 있는 프로젝트 폴더를 연다");
+    acts.append(more);L.append(row)})}
+var WV=!!window.__BEOT_WEBVIEW;  // WebView2 창(런처가 표지를 넣는다)이면 프로젝트 화면을 같은 창에서 연다. Edge 앱 창 폴백이면 지금처럼 새 창
+function fmt(n){return n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":n<1073741824?(n/1048576).toFixed(1)+" MB":(n/1073741824).toFixed(2)+" GB"}
+async function goRoom(name,view){
+  if(!WV){if(view==="members"||view==="files")return act(name,view==="members"?"room_members":"room_files","여는");$("e-home").textContent="여는 중...";var o=await api("room_open",{name:name,view:view||""});if(o.expired)return render(await api("state"));$("e-home").textContent=o.error||"";return o}
+  $("e-home").textContent="여는 중...";var r=await api("room_url",{name:name,view:view});
+  if(r.expired)return render(await api("state"));
+  if(r.error){$("e-home").textContent=r.error;return}
+  location.href=r.url}  // 일회용 로그인 링크는 주소의 # 뒤에만 있다
+async function pickInto(id,kind){var r=await api("pick_dialog",{kind:kind});if(r.error)return askBox(r.error);if(r.path)$(id).value=r.path}
+$("rsp").onclick=function(){pickInto("rs","dir")};
+
+// [검토 대기]: 팀원이 제출한 파일 작업의 승인·반려(원본 파일 목록·올리기는 프로젝트 화면의 [파일] 탭)
+var FR=null;
+async function openFiles(name){FR=name;$("fl-t").textContent="검토 대기 · "+name;$("e-files").textContent="";show("files");await loadReviews()}
+$("b-filesback").onclick=function(){show("home");loadLocal()};
+async function loadReviews(){var j=await api("reviews",{name:FR}),L=$("rlist");L.replaceChildren();if(j.error){$("e-files").textContent=j.error;return}
+  if(!j.reviews.length)L.append(mk("p","검토를 기다리는 제출이 없다."));
+  j.reviews.forEach(function(r){var box=mk("div","","row col");var risky=(r.risky||[]).length>0;
+    box.append(mk("b","#"+r.id+" "+r.title),mk("span",r.assignee+" · "+r.branch+(r.summary?" · "+r.summary:""),"dim"));
+    var nf=(r.files||[]).length,fl=mk("span","바뀐 파일 "+nf+"개","dim");if(nf){var ul=mk("ul","");r.files.forEach(function(f){var li=document.createElement("li");li.append(mk("code",f));ul.append(li)});var fd=document.createElement("details");fd.open=nf<=5;var fs=document.createElement("summary");fs.className="dim";fs.textContent=fl.textContent;fd.append(fs,ul);box.append(fd)}else box.append(fl);
+    if(risky)box.append(mk("p","보호 경로의 파일을 바꾼 제출이다: "+r.risky.join(", ")+" — 병합되면 다른 팀원의 에이전트가 따른다. 내용을 직접 확인한 뒤 승인한다.","err"));
+    var why=document.createElement("input");why.placeholder="반려 사유(반려할 때 필수)";var acts=mk("div","","acts");
+    async function go(ok){var reason=why.value.trim();if(!ok&&!reason){$("e-files").textContent="반려 사유를 적는다";return}
+      if(ok&&!await askBox(risky?"보호 경로 변경을 직접 확인했다. 승인하고 병합한다.":"#"+r.id+" 일을 승인하고 원본에 병합한다.","",false,"승인"))return;
+      var x=await api("review_decide",{name:FR,task_id:r.id,approve:ok,reason:reason,confirm_protected:ok&&risky,sha:r.sha});$("e-files").textContent=x.error||"";loadReviews()}  // r은 이 줄을 그릴 때의 제출이다: 파일 목록을 본 커밋
+    var bo=mk("button",risky?"확인했고 승인":"승인","s");bo.type="button";bo.onclick=function(){go(true)};var bx=mk("button","반려","s");bx.type="button";bx.onclick=function(){go(false)};var see=mk("button","프로젝트 화면에서 바뀐 내용 보기","s");see.type="button";see.onclick=function(){goRoom(FR,"review")};acts.append(bo,bx,see);box.append(why,acts);L.append(box)})}
+
+// [결정] 목록(설계 R4): 앱 서버가 프로젝트 서버를 기다려 새 decide가 오면 알린다. 사람이 고른 답만 answer로 올라간다
+var DKEY="",polling=false;
+var DSHOW=3;  // 결정 요청은 앞 3건만 펼치고 나머지는 접는다(20건이면 홈이 7934px이었다)
+function drawDecide(r){var n=r.items.length;document.title=n?"("+(n>9?"9+":n)+") "+TITLE:TITLE;$("dbadge").hidden=!n;$("dbadge").textContent="결정 "+n+"건";
+  var key=JSON.stringify(r.items.map(function(i){return i.seq}));if(key===DKEY)return;DKEY=key;var c=$("decide"),was=c.querySelector("details"),more=document.createElement("details");more.open=!!(was&&was.open);c.replaceChildren();c.hidden=!n;if(!n)return;c.append(mk("b","결정 요청 "+n+"건"));
+  if(n>DSHOW)more.append(mk("summary",(n-DSHOW)+"건 더"));
+  r.items.forEach(function(it,idx){var box=mk("div","","row col");box.append(mk("span",(r.items.some(function(x){return x.room!==it.room})?it.room+" · ":"")+it.actor+" · "+(it.ts||"").slice(5,16).replace("T"," ")+(it.task?" · 일 #"+it.task:""),"dim"));
+    var t=mk("p",it.text,"pre");box.append(t);
+    async function ans(text){var x=await api("decide_answer",{seq:it.seq,text:text,room:it.room});if(x.error){$("e-home").textContent=x.error;return}$("e-home").textContent="";DKEY=""}  // 내 답도 새 사건이라 대기 요청이 곧 돌아와 목록을 다시 그린다
+    var acts=mk("div","","acts");
+    it.options.forEach(function(o){var b=mk("button",o,"s");b.type="button";b.onclick=function(){ans(o)};acts.append(b)});
+    var free=document.createElement("input");free.placeholder="직접 답하기";free.onkeydown=function(e){if(e.key==="Enter"&&free.value.trim())ans(free.value)};
+    var see=mk("button","프로젝트 화면에서 보기","s");see.type="button";see.onclick=function(){goRoom(it.room,"home")};acts.append(see);box.append(acts,free);(idx<DSHOW?c:more).append(box)});if(n>DSHOW)c.append(more)}  // 첫 화면의 "사람 할 일"이 결정 · 승인을 같이 보인다(설계 U-D 2.5)
+async function decideLoop(){if(polling)return;polling=true;
+  var dv;try{while(true){var r;try{r=await api("decide_wait",dv==null?{}:{since:dv})}catch(e){await new Promise(function(f){setTimeout(f,5000)});continue}
+    if(r.expired)break;if(r.need_password||r.need_profile||r.recover){drawRoomLogin(r);break}if(r.error||!r.room){if(!r.error)drawDecide({items:[]});await new Promise(function(f){setTimeout(f,5000)});continue}dv=r.ver;drawDecide(r)}}
+  finally{polling=false;document.title=TITLE;$("dbadge").hidden=true}}
+function drawRoomLogin(r){var c=$("decide"),b=mk("button",r.recover?"복구 명령 보기":"비밀번호 넣기","s");c.hidden=false;DKEY="";b.type="button";
+  b.onclick=async function(){if(r.need_profile){if(await profilePassword()){c.hidden=true;decideLoop()}return}if(r.recover)return pwBox(r.error+". 프로젝트 서버 PC에서 이 명령으로 리더의 프로젝트 비밀번호를 정한다",r.recover);if(await roomPassword(r.room)){c.hidden=true;decideLoop()}};
+  c.replaceChildren(mk("b",r.room+" · 프로젝트 로그인 필요"),mk("p",r.error||"","dim"),b)}
+$("dbadge").onclick=function(){show("home");$("decide").scrollIntoView()};
+
+$("rg").onchange=function(){$("gh").hidden=$("rg").value!=="github"};
+// 제출하는 동안 제출 단추를 잠가 연속 클릭이 같은 요청을 두 번 보내지 않게 한다
+async function lockRun(b,fn){b.disabled=true;try{return await fn()}finally{b.disabled=false}}
+$("f-room").onsubmit=function(e){e.preventDefault();return lockRun(e.submitter||$("f-room").querySelector("button.p"),roomRun)};
+async function roomRun(){$("e-home").textContent="프로젝트를 만들고 켜는 중... (1분 안팎)";
+  var r=await api("room_new",{name:$("rm").value,project:$("rj").value,git:$("rg").value,repo:$("rr").value,github_token:$("rt").value,storage_dir:$("rs").value,confirm_public:$("rpub").checked});$("rt").value="";
+  if(r.expired)return render(await api("state"));$("e-home").textContent=r.error||"";if(r.error)return;  // 오류면 다시 그리지 않는다: 다시 그리면(loadRooms) 오류 글이 바로 지워진다
+  var nm=$("rm").value;$("rm").value="";$("rs").value="";$("newroom").open=false;ownerCard(nm,r.helper);await loadLocal();await render(await api("state"));if(r.warn)$("e-home").textContent=r.warn}  // 경고는 다시 그린 뒤에 보인다(loadRooms가 이 칸을 비운다)
+$("b-conn").onclick=async function(){$("e-join").textContent="";var j=await api("server",{domain:$("js").value});if(j.error)joinFail(j.error,"js");else render(j)};  // 리더 로그인은 입구 주소 칸이 고칠 곳이다
+async function loadJoined(){var j=await api("join_list"),L=$("joined");L.replaceChildren();L.hidden=!j.projects.length;if(!j.projects.length)return;L.append(mk("b","들어온 프로젝트"));
+  j.projects.forEach(function(p){var row=mk("div","","row");row.append(mk("b",p.name),mk("span",p.room,"dim"),mk("span","","g"));var b=mk("button","프로젝트 화면 열기","s");b.type="button";
+    b.onclick=async function(){$("e-join").textContent="여는 중...";
+      if(WV){var u=await api("join_url",{dest:p.dest});if(u.url&&/^https:[/][/]r-[0-9a-f]{10}[.]/.test(u.url)){location.href=u.url;return}}  // 앱 창(WebView2)이면 같은 창에서 연다. 그 밖의 주소(LAN 등)는 브라우저로 연다
+      var r=await api("join_open",{dest:p.dest});$("e-join").textContent=r.error||""};row.append(b);L.append(row)})}
+// A72: 이 PC에서 찾은 에이전트만 체크해 보인다. 나머지는 접기 안에 둔다(M2 발견 3 "체크박스가 너무 과해"). Claude Code · Codex는 join이 늘 쓴다
+api("agent_list").then(function(j){var more=document.createElement("details"),mb=mk("div","","row"),al=[];more.append(mk("summary","다른 에이전트도 연결","dim"),mb);
+  (j.agents||[]).forEach(function(a){if(a.always)return al.push(a.name);var l=document.createElement("label");l.className="chk";
+  var c=document.createElement("input");c.type="checkbox";c.value=a.id;c.checked=a.installed;l.append(c,a.name+(a.installed?"":" (미설치)"));(a.installed?$("ja"):mb).append(l)});
+  if(al.length)$("ja").prepend(mk("span","늘 연결: "+al.join(" · "),"dim"));if(mb.children.length)$("ja").append(more)});
+// K17-1(A105): 안내문에서 세 값을 찾는다. 앱 입장용이 아닌 안내문(프로젝트 주소 · 프로젝트 토큰)이면 채우지 않는다. 화면 안에서만 쓴다
+// 1.2.6 D1: ① 초대 링크(https://입구/#j=코드&i=초대코드) ② 퍼센트 인코딩된 링크(메일 보안 서비스가 감싼 주소) ③ 옛 안내문 3줄. 연결 링크(/ui#t=)는 {connect:true}
+function parseInvite(text){var t=String(text||"");if(/%23|%3D/i.test(t)){try{t=decodeURIComponent(t)}catch(e){}}
+  if(/https?:\/\/\S+\/ui#t=/.test(t))return {connect:true};
+  if(/^(프로젝트 주소|프로젝트 토큰):/m.test(t))return {wrong:true};
+  var l=t.match(/https?:\/\/([^\/\s#?&]+)\/#j=([\w-]+)&i=([\w-]+)/);if(l)return {server:l[1],code:l[2],invite:l[3]};
+  var get=function(re){var m=t.match(re);return m?m[1]:""};
+  return {server:get(/^(?:입구|서버장|서버) 주소:\s*(\S+)/m),code:get(/^프로젝트 코드:\s*(\S+)/m),invite:get(/^(?:초대|단어) 코드:\s*(\S+)/m)}}
+// 풀린 뒤 칸 아래에 보이는 읽기 전용 1줄. 링크를 믿고 들어가기 전에 사람이 입구 주소를 본다(설계 2.2절 5)
+function inviteSummary(r){return "입구 주소: "+r.server+" · 프로젝트 코드: "+r.code}
+// 입구 고르기의 오류는 [들어가기] 아래 1줄에만 쓴다. 보이는 곳으로 끌어오고 빈 칸에 초점을 준다
+function joinFail(t,id){$("e-join").textContent=t;$("e-join").scrollIntoView({block:"nearest"});var f=id?$(id):["js","jc","ji"].map($).find(function(i){return !i.value});if(f){$("jmanual").open=true;f.focus()}}
+$("jpaste").oninput=function(){var t=$("jpaste").value;if(!t.trim())return;var r=parseInvite(t),m=$("jpaste-m"),s=$("jpaste-s");$("jpaste").value="";s.textContent="";
+  ["js","jc","ji"].forEach(function(i){$(i).value=""});$("e-join").textContent="";$("b-join").textContent="들어가기";  // 앞 붙여 넣기의 값과 오류가 남아 안내 글과 칸이 어긋나지 않게 처음에 비운다
+  if(r.connect){m.textContent="연결 링크다. 설정 → 토큰 등록에 넣는다";return}
+  if(r.wrong){m.textContent="이 안내문은 앱 입장용이 아니다. 안내문의 절차를 따른다";return}
+  var miss=[];[["js","server","입구 주소"],["jc","code","프로젝트 코드"],["ji","invite","초대 코드"]].forEach(function(x){if(r[x[1]])$(x[0]).value=r[x[1]];else miss.push(x[2])});
+  if(r.server&&r.code)s.textContent=" "+inviteSummary(r);if(miss.length)$("jmanual").open=true;
+  m.textContent=miss.length?"찾지 못했다: "+miss.join(", ")+". [직접 넣기]에 넣는다":"세 칸을 채웠다. 입구 주소를 확인하고 [들어가기]를 누른다"};
+$("f-join").onsubmit=function(e){e.preventDefault();return lockRun($("b-join"),joinRun)};
+async function joinRun(){$("e-join").textContent="들어가는 중... (몇 분 걸릴 수 있다)";
+  var body={server:$("js").value,code:$("jc").value,invite:$("ji").value,apps:Array.from($("ja").querySelectorAll("input:checked:not(:disabled)")).map(function(c){return c.value})};$("ji").value="";
+  var r=await api("join_room",body);
+  if(r.confirm_server){$("e-join").textContent="";if(!await askBox("처음 들어가는 입구 주소다. 프로필 비밀번호가 이 주소의 서버로 간다. 리더에게 들은 주소와 같을 때만 [확인]을 누른다.",r.confirm_server,false)){  // 취소해도 입구 주소 · 프로젝트 코드 칸과 요약 줄은 남긴다. 초대 코드 칸만 이미 비웠다(저장하지 않는다)
+      $("jpaste-m").textContent="입구 주소와 프로젝트 코드는 그대로다. 초대 코드를 다시 넣고 [다시 들어가기]를 누른다";$("b-join").textContent="다시 들어가기";return joinFail("취소했다. 들어가지 않았다")}
+    body.confirm_server=r.confirm_server;$("e-join").textContent="들어가는 중... (몇 분 걸릴 수 있다)";r=await api("join_room",body)}
+  if(r.error)joinFail(r.error);else{$("e-join").textContent="들어왔다. 프로젝트 화면 로그인에는 프로필의 닉네임과 비밀번호를 넣는다";$("jpaste-m").textContent=$("jpaste-s").textContent="";$("b-join").textContent="들어가기";loadJoined()}
+  if(r.dest){helperCard(r.dest,"새로 들어온 프로젝트의 무인 도우미 켜기: "+r.dest.split(/[\\/]/).pop()+" · "+r.agent,function(m,u){return helperStart(r.dest,r.agent,10,m,false,u)});$("hcards").scrollIntoView({block:"nearest"})}}
+function loadHosts(){api("host_list").then(function(j){var L=$("hosts");L.replaceChildren();if(j.error)return L.append(mk("p",j.error));
+  if(!j.hosts.length)L.append(mk("p","아직 리더가 없다. 아래에서 초대한다."));
+  j.hosts.forEach(function(h){var row=mk("div","","row");row.append(mk("b",h.name+(h.self?" (서버장)":"")),mk("span","프로젝트 "+h.rooms+" / "+h.max_rooms+(h.account?" · 계정 있음":" · 계정 없음")+(h.revoked?" · 폐기됨":""),"dim"),mk("span","","g"));
+    function btn(t,act,msg){var b=mk("button",t,"s");b.type="button";b.onclick=async function(){if(!await askBox(h.name+": "+msg,"",false,"진행"))return;var r=await api(act,{name:h.name});$("e-home").textContent=r.error||"";loadHosts()};row.append(b)}
+    if(h.account&&!h.self)btn("계정 초기화","host_unbind","계정을 초기화한다. 리더는 같은 리더 토큰으로 계정을 다시 만든다.");
+    if(!h.revoked&&!h.self)btn("폐기","host_revoke","리더 토큰을 폐기한다. 새 프로젝트를 만들 수 없고 로그인도 막힌다. 열린 프로젝트는 만료 때까지 남는다.");L.append(row)})})}
+$("f-host").onsubmit=async function(e){e.preventDefault();$("hkey").hidden=true;var r=await api("host_invite",{name:$("hnm").value,max:$("hmx").value});$("e-home").textContent=r.error||"";
+  if(r.error)return;$("hnm").value="";$("hkv").textContent=r.key;$("hke").textContent="입구: "+r.entry+" · 리더 "+r.name+" (동시 프로젝트 "+r.max+"개)";$("hkey").hidden=false;
+  $("hcp").textContent="복사";$("hcp").onclick=function(){navigator.clipboard.writeText(r.key).then(function(){$("hcp").textContent="복사됨"})};loadHosts()};
+var DOM="";function umsg(t){$("u-m").textContent=t||""}
+$("u-open").onclick=function(){api("open_token")};
+$("u-go").onclick=async function(){var b=$("u-go");b.disabled=true;umsg("확인 중...");var v=await api("verify",{token:$("u-tok").value});if(v.error){b.disabled=false;return umsg(v.error)}
+  $("u-tok").value="";var c=await api("check",{domain:DOM});if(c.error){b.disabled=false;return umsg(c.error)}
+  if(c.missing.length){b.disabled=false;return umsg("토큰에 없는 권한: "+c.missing.join(", ")+". 권한을 더한 새 토큰으로 다시 한다")}
+  if(c.need_subdomain){b.disabled=false;return umsg("이 Cloudflare 계정에 workers.dev 주소가 없다. [입구 바꾸기]의 새 입구 만들기에서 이름을 정해 설치한다")}
+  umsg("");var r=await api("setup",{domain:DOM});if(r.error){b.disabled=false;return umsg(r.error)}upoll()};
+async function upoll(){var p=await api("progress");$("u-steps").textContent="";p.steps.forEach(function(s){li($("u-steps"),{wait:"·",run:"…",ok:"✓",err:"✗"}[s.status],s.name)});
+  if(!p.done)return setTimeout(upoll,1000);$("u-go").disabled=false;
+  if(p.error)return umsg(p.error+" — 고친 뒤 [업데이트]를 다시 누른다(다시 해도 안전하다)");
+  umsg((p.log||"").split(String.fromCharCode(10))[0]||"업데이트 끝");wkCheck(true)}
+// 들어올 때마다 1단계부터 다시 시작한다: 앞 상태(2 · 3단계 카드, 설치 줄, 오류)가 남아 3단계가 아래에 숨거나 낡은 글이 보이지 않게 한다
+var NEWSES=0;  // 새 입구 화면에 들어온 횟수. 설치 진행을 묻는 poll()이 자기 번호가 낡으면 멈춘다
+function newReset(){NEWSES++;["n2","n3","subbox"].forEach(function(i){$(i).hidden=true});["perm","steps"].forEach(function(i){$(i).textContent=""});["m1","m2","m3"].forEach(function(i){msg(i,"")});["tok","nsub","ap"].forEach(function(i){$(i).value=""});$("b-set").disabled=true}
+$("b-new").onclick=function(){newReset();if(!$("an").value)$("an").value=PNICK;show("new")};$("b-newback").onclick=function(){NEWSES++;show("choice")};
+function msg(id,t){$(id).textContent=t||""}
+function li(ul,mark,text){var e=document.createElement("li");e.textContent=mark+" "+text;ul.append(e)}
+$("b-open").onclick=function(){api("open_token")};
+$("b-ver").onclick=async function(){msg("m1","확인 중...");$("b-ver").disabled=true;var r=await api("verify",{token:$("tok").value});$("b-ver").disabled=false;if(r.error)return msg("m1",r.error);
+  $("tok").value="";msg("m1","토큰 확인됨"+(r.expires?" (만료일 "+r.expires+")":""));var sel=$("nd");sel.textContent="";
+  if(!r.zones.length)return msg("m1","이 토큰으로 보이는 사용 중인 도메인이 없다. 토큰이 닿는 도메인 범위와 도메인 상태를 확인한다");
+  r.zones.forEach(function(z){var o=document.createElement("option");o.value=o.textContent=z;sel.append(o)});$("n2").hidden=false;check()};
+async function check(){$("perm").textContent="";$("b-set").disabled=true;msg("m2","권한 확인 중...");var r=await api("check",{domain:$("nd").value});if(r.error)return msg("m2",r.error);
+  ["Workers Scripts","Cloudflare Tunnel","DNS","Workers Routes"].forEach(function(n){var ok=r.missing.indexOf(n)<0;li($("perm"),ok?"✓":"✗",n+" 편집 권한"+(ok?"":" 없음"))});
+  $("subbox").hidden=!r.need_subdomain;
+  if(r.missing.length)msg("m2","없는 권한이 있다. Cloudflare에서 토큰에 그 권한을 더한 뒤 새 토큰을 1번에 다시 붙여 넣는다");else{msg("m2","");$("b-set").disabled=false}}
+$("nd").onchange=check;
+$("b-set").onclick=async function(){$("b-set").disabled=true;msg("m2","");var r=await api("setup",{domain:$("nd").value,expire_days:$("days").value,subdomain:$("nsub").value});if(r.error){$("b-set").disabled=false;return msg("m2",r.error)}poll(NEWSES)};
+async function poll(ses){var p=await api("progress");if(ses!==NEWSES)return;$("steps").textContent="";p.steps.forEach(function(s){li($("steps"),{wait:"·",run:"…",ok:"✓",err:"✗"}[s.status],s.name)});
+  if(!p.done)return setTimeout(function(){poll(ses)},1000);
+  if(p.error){$("b-set").disabled=false;return msg("m2",p.error+" — 고친 뒤 [설치]를 다시 누른다(다시 해도 안전하다)")}
+  msg("m2",(p.log||"").split(String.fromCharCode(10))[0]||"설치 끝");$("n3").hidden=false;$("n3").scrollIntoView({block:"nearest"});$("an").focus()}
+$("n3").onsubmit=async function(e){e.preventDefault();msg("m3","만드는 중...");var j=await api("owner_account",{nick:$("an").value,password:$("ap").value,profile:true});$("ap").value="";if(j.error)return msg("m3",j.error);msg("m3","");render(j)};
+$("f-reset").onsubmit=async function(e){e.preventDefault();var j=await api("reset",{password:$("xp").value});$("xp").value="";if(j.error)$("e-auth").textContent=j.error;else render(j)};
+$("b-forget").onclick=async function(){render(await api("forget"))};
+$("t-login").onclick=function(){tab(false)};$("t-reg").onclick=function(){tab(true)};
+$("f-login").onsubmit=async function(e){e.preventDefault();var j=await api("login",{nick:$("ln").value,password:$("lp").value,profile:true,remember:$("lr").checked});$("lp").value="";if(j.error)$("e-auth").textContent=j.error;else render(j)};
+$("f-reg").onsubmit=async function(e){e.preventDefault();var j=await api("register",{nick:$("rn").value,password:$("rp").value,profile:true,code:$("rc").value});$("rp").value="";$("rc").value="";if(j.error)$("e-auth").textContent=j.error;else render(j)};
+$("b-out").onclick=async function(){render(await api("logout"))};
+// 업데이트: 화면이 켜질 때와 6시간마다 새 버전을 확인한다. [지금 업데이트]는 내려받고(해시 확인) 켜진 프로젝트가 있으면 끌지 묻고 앱을 끝낸 뒤 설치한다
+var UPD=null,updLater="";
+async function updCheck(force){var r=await api("update_check",{force:!!force});UPD=r;$("upd-on").checked=!!r.enabled;$("upd-ver").textContent="지금 "+(r.current||"?");
+  if(force){updLater="";$("upd-res").textContent=r.error?r.error:!r.newer?"최신 버전이다("+(r.current||"?")+")":!r.frozen?"새 버전이 있다: "+r.latest+"(설치한 앱에서만 자동 설치한다)":""}
+  if(!r.enabled||!r.newer||!r.frozen||r.latest===updLater){if(!(r.phase==="download"||r.phase==="ready"))$("upd").hidden=true;return}
+  $("upd").hidden=false;$("upd-t").textContent="새 버전이 있다: "+r.latest;$("upd-go").hidden=!!r.portable;$("upd-rel").hidden=!r.portable;
+  $("upd-m").textContent="지금 "+r.current+". "+(r.portable?"포터블은 자동으로 설치하지 않는다. 릴리스 페이지에서 beot-portable-"+r.latest+".zip을 받는다. 트레이에서 벗을 종료하고 zip을 지금 폴더에 덮어 푼다(data 폴더는 그대로 남는다).":"곧 자동으로 업데이트한다. 앱이 잠시 꺼졌다가 새 버전으로 다시 열리고, 켜진 프로젝트도 다시 켜진다.");$("upd-go").disabled=false}
+$("upd-now").onclick=async function(){$("upd-now").disabled=true;$("upd-res").textContent="확인 중...";await updCheck(true);$("upd-now").disabled=false};
+window.addEventListener("focus",function(){updCheck(false)});  // 창으로 돌아올 때도 확인한다(30분 안에는 기억한 값을 쓴다)
+$("upd-later").onclick=function(){updLater=UPD&&UPD.latest;$("upd").hidden=true};
+$("upd-on").onchange=async function(){await api("update_setting",{enabled:$("upd-on").checked});updCheck(false)};
+async function autoLoad(r){r=r||await api("autostart");$("auto-row").hidden=!r.supported;$("auto-on").checked=!!r.on;$("auto-res").textContent=r.error||""}
+async function logOpen(b,el){var r=await api("log_folder",b);el.textContent=r.error||""}
+$("log-app").onclick=function(){logOpen({which:"app"},near($("log-app")))};
+$("auto-on").onchange=async function(){autoLoad(await api("autostart",{on:$("auto-on").checked}))};
+$("upd-go").onclick=async function(){$("upd-go").disabled=true;$("upd-m").textContent="내려받는 중...";var r=await api("update_download");if(r.error){$("upd-m").textContent=r.error;$("upd-go").disabled=false;return}updPoll()};
+async function updPoll(){var p=await api("update_progress");
+  if(p.phase==="download"){$("upd-m").textContent="내려받는 중... "+(p.total?Math.floor(p.got*100/p.total)+"%":"");return setTimeout(updPoll,700)}
+  if(p.phase==="error"){$("upd-m").textContent=p.error||"업데이트를 하지 못했다";$("upd-go").disabled=false;return}
+  if(p.phase==="ready"){
+    $("upd-m").textContent="설치하는 중... 앱이 꺼졌다가 새 버전으로 다시 열린다."+(p.room?" 켜진 프로젝트("+p.room+")는 설치 뒤 다시 켜진다.":"");var r=await api("update_install");
+    if(r.error){$("upd-m").textContent=r.error;$("upd-go").disabled=false}}}
+async function wkCheck(force){var r=await api("worker_check",{force:!!force});$("wk").hidden=!r.outdated;
+  if(r.outdated)$("wk-m").textContent="이 앱의 입구 코드 번호는 "+r.bundled+"인데 입구는 "+(r.server||"없음")+"이다. 새 기능이 입구에 반영되지 않았을 수 있다. [리더 관리]의 [입구 업데이트]를 눌러 새 코드를 올린다(계정·프로젝트 데이터는 지워지지 않는다)."}
+$("wk-go").onclick=function(){var d=$("upd-srv");d.open=true;d.scrollIntoView({block:"center"})};
+updCheck(false);setInterval(function(){updCheck(false)},30*60*1000);  // 서버 쪽 캐시(UPD_TTL 30분)와 같은 간격: 6시간이면 공개 직후 몇 시간 동안 새 판을 몰랐다(2026-11-18)
+setInterval(wkCheck,30*60*1000);
+// 설정: 프로필을 누르면 열린다. 계정·업데이트 확인, 들어온 프로젝트의 에이전트 MCP 연결, Notion MCP
+var NOTION_URL="https://mcp.notion.com/mcp";
+function copyText(s,msgEl){navigator.clipboard.writeText(s).then(function(){msgEl.textContent="복사했다"},function(){msgEl.textContent="복사하지 못했다. 직접 복사한다: "+s})}
+function openSettings(){setFrom=CUR;show("settings");MCPAUTO=true;loadSettings();autoLoad()}
+$("b-prof").onclick=openSettings;$("b-top-set").onclick=openSettings;
+$("b-setback").onclick=function(){show(setFrom);if(setFrom==="choice")loadJoined()};
+async function profileReset(){if(await askBox("프로필을 지운다. 계정과 프로젝트는 그대로다. 계속할까?","",false,"지운다"))api("profile_reset").then(profileForm)}
+$("st-pfreset").onclick=profileReset;
+// 프로필: 앱을 켜면 먼저 만들거나 로그인한다. 같은 닉네임·비밀번호를 서버 계정과 프로젝트에 쓴다
+function profileForm(p){PROF=false;var ex=p.exists;$("sub").textContent=ex?"프로필 비밀번호를 넣는다.":"이 PC에서 쓸 프로필을 만든다.";
+  $("pf-t").textContent=ex?"이 PC 프로필 로그인":"프로필 만들기";$("pn-l").textContent=ex?"닉네임":"닉네임(영문·숫자·-·_ 2~10자)";$("pf-p").textContent=ex?"":"닉네임과 비밀번호를 한 번 정한다. 계정과 프로젝트에 같은 값을 쓴다. 비밀번호는 이 PC에 확인값으로만 저장한다.";
+  $("pn").value=p.nick||"";$("pn").readOnly=ex;$("pp2box").hidden=ex;$("pf-go").textContent=ex?"로그인":"프로필 만들기";$("pf-reset").hidden=!ex;$("e-prof").textContent="";show("profile");$(ex?"pp":"pn").focus()}
+$("f-prof").onsubmit=async function(e){e.preventDefault();var make=$("pp2box").hidden===false;$("e-prof").textContent="";
+  if(make&&$("pp").value!==$("pq").value){$("e-prof").textContent="비밀번호 두 칸이 다르다";return}
+  var j=await api(make?"profile_create":"profile_login",{nick:$("pn").value,password:$("pp").value});$("pp").value=$("pq").value="";
+  if(j.error){$("e-prof").textContent=j.error;return}PROF=true;PNICK=j.nick;render(await api("state"))};
+$("pf-reset").onclick=profileReset;
+async function boot(){var p=await api("profile_state");PNICK=p.nick||"";if(p.unlocked){PROF=true;render(await api("state"))}else profileForm(p)}
+$("st-out").onclick=function(){$("b-out").click()};
+$("nt-claude").onclick=async function(){$("nt-m").textContent="추가하는 중...";var r=await api("notion_add");
+  $("nt-m").textContent=r.error?r.error:r.already?"이미 추가돼 있다. Claude Code를 열고 /mcp 에서 notion을 골라 로그인한다.":"추가했다. Claude Code를 열고 /mcp 에서 notion을 골라 로그인한다."};
+$("nt-cmd").onclick=function(){copyText("claude mcp add --scope user --transport http notion "+NOTION_URL,$("nt-m"))};
+$("nt-url-btn").onclick=function(){copyText(NOTION_URL,$("nt-m"))};
+function cn(n){return n.replace(/[^A-Za-z0-9_-]/g,"-").replace(/^-+|-+$/g,"")||"room"}
+function agentCmd(a,room,name){var u=room.replace(/\/+$/,"")+"/mcp";
+  if(a.id==="claude")return 'claude mcp add --transport http beot-'+cn(name)+' '+u+' --header "Authorization: Bearer <프로젝트 토큰>"';
+  if(a.id==="codex")return ". .git\\beot\\env.ps1"+String.fromCharCode(10)+"codex -c mcp_servers.beot.url="+u+" -c mcp_servers.beot.bearer_token_env_var=ROOM_TOKEN";
+  return u}
+$("f-tok").onsubmit=async function(e){e.preventDefault();$("tk-m").textContent="확인하는 중...";
+  var link=$("tk-link").value,r=await api("token_register",{link:link});$("tk-link").value="";
+  if(r.confirm){if(!await askBox("옛 주소 "+r.old_url+" → 새 주소 "+r.new_url+"\n작업 폴더 "+r.dest+"를 새 주소로 다시 잇는다("+r.name+").\n같은 프로젝트의 링크가 맞을 때만 [확인]을 누른다")){$("tk-m").textContent="다시 잇지 않았다";return}
+    $("tk-m").textContent="다시 잇는 중...";r=await api("token_register",{link:link,confirm_dest:r.dest})}
+  $("tk-m").textContent=r.error||(r.relinked?"기존 작업 폴더 "+r.dest+"를 새 주소로 다시 이었다("+r.name+"). 켜져 있던 에이전트 · 무인 도우미는 껐다가 다시 켠다."+(r.kept&&r.kept.length?" 직접 고친 연결 파일은 그대로 두었다: "+r.kept.join(", "):""):"등록했다("+r.name+", "+r.role+"). 작업 폴더: "+r.dest+(r.env_saved?". 환경 변수 "+r.env+"에 저장했다(열려 있는 터미널·에이전트는 다시 연다).":". 환경 변수를 저장하지 못했다."));if(!r.error)loadSettings()};
+// 7.1 API 키 카드. 응답에 키가 없다. 키 칸은 저장 뒤(성공 · 실패 모두) 비운다
+function keyStatusText(j){
+  if(!j.saved)return "저장한 키가 없다";
+  if(j.broken)return "저장한 키를 풀지 못했다(다른 PC에서 옮겼거나 저장소가 깨졌다). 다시 저장하거나 [키 지우기]를 누른다";
+  var c=j.cost;
+  return "저장한 키: …"+j.last4+" · "+(j.mode==="key"?"API 키 모드":"구독 모드")+(c?" · 이번 달 추정 "+c.used.toFixed(2)+"달러 / 예산 "+c.budget.toFixed(2)+"달러(이 PC에서 벗이 센 값). 실제 잔액은 Console의 결제 화면(Billing)에서 본다":" · 월 예산 "+j.budget_usd.toFixed(2)+"달러")}
+function keyFill(j){$("ak-st").textContent=keyStatusText(j);
+  if(j.saved&&!j.broken){$("ak-budget").value=j.budget_usd;$("ak-run").value=j.run_usd;$("ak-day").value=j.reset_day;$("ak-m-key").checked=j.mode==="key";$("ak-m-sub").checked=j.mode==="sub"}}
+async function keyLoad(){keyFill(await api("api_key_status"))}
+async function keySave(){var m=$("ak-m");m.textContent="저장하는 중...";
+  var r=await api("api_key_save",{key:$("ak-key").value,mode:$("ak-m-sub").checked?"sub":"key",budget_usd:Number($("ak-budget").value),run_usd:Number($("ak-run").value),reset_day:Number($("ak-day").value)});
+  $("ak-key").value="";
+  if(r.error){m.textContent=r.error;return}
+  m.textContent="저장했다";keyFill(await api("api_key_status"))}
+async function keyDrop(){
+  if(!await askBox("저장한 API 키를 지운다. 이 키로 켠 무인 도우미도 끈다. 키를 이미 다른 곳에 붙였으면 Console에서 키를 폐기한다","",false,"지운다"))return;
+  var r=await api("api_key_drop");
+  $("ak-m").textContent=r.error||("지웠다"+(r.stopped?". 키 모드 무인 도우미 "+r.stopped+"개를 껐다":""));
+  keyFill(await api("api_key_status"));if(!r.error)helperRefresh()}
+$("ak-save").onclick=keySave;  // form 제출이 없어야 브라우저가 키를 "비밀번호 저장"으로 묻지 않는다(검토 52-a 🟢5)
+$("f-apikey").onkeydown=function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT"){e.preventDefault();keySave()}};
+$("ak-drop").onclick=keyDrop;
+$("ak-credit").onchange=function(){var v=Number(this.value);if(v)$("ak-budget").value=Math.round(v*90)/100};
+async function orcaBriefCopy(args,el){var r=await api("orca_brief",args);if(r.error){el.textContent=r.error;return}navigator.clipboard.writeText(r.text).then(function(){el.textContent="복사했다. Orca 봇 채팅에 붙여 넣는다."},function(){el.textContent="복사하지 못했다(클립보드 권한)"})}
+/* Orca 봇 역할 고르기: 고른 역할로 [봇 지시문 복사]의 글이 만들어진다. 목록은 서버(orca_roles.py)가 정한다 */
+function orcaRolesBox(args){var d=document.createElement("details"),sm=document.createElement("summary"),box=mk("div",""),msg=mk("p","","dim");sm.textContent="봇 역할 고르기";d.append(sm,box,msg);
+  api("orca_roles",args).then(function(R){if(R.error){box.textContent=R.error;return}
+    var ins={};function save(){var picks=R.roles.filter(function(x){return x.cb&&x.cb.checked}).map(function(x){return x.id});
+      api("orca_roles_set",Object.assign({},args,{roles:picks,params:{channel:ins.channel.value,rules:ins.rules.value}})).then(function(x){msg.textContent=x.error||"저장했다. [봇 지시문 복사]로 봇에 붙여 넣는다"})}
+    [["channel","시험을 돌리는 PC의 채널 이름"],["rules","시험을 돌리는 PC의 규칙 문서 경로"]].forEach(function(k){var i=document.createElement("input");i.value=R.params[k[0]];i.setAttribute("aria-label",k[1]);i.onchange=save;ins[k[0]]=i});
+    R.roles.forEach(function(x){var row=mk("div","","row"),lb=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.checked=x.on;cb.disabled=!x.usable;x.cb=cb;cb.onchange=save;
+      lb.append(cb," "+x.name);row.append(lb,mk("span",x.usable?x.desc+" · 깨우는 주기: "+x.when:"리더 프로젝트에서만 고른다","dim"));box.append(row);
+      if(x.params.length&&x.usable){var pr=mk("div","","row");pr.append(mk("span","채널","dim"),ins.channel,mk("span","규칙 문서","dim"),ins.rules);box.append(pr)}})});
+  return d}
+async function loadOwn(){var L=$("own-list"),j=await api("agent_status"),OR=await api("orca_status");L.replaceChildren();$("exp-body").replaceChildren();TFON={};tfFlag();
+  if(j.expired)return render(await api("state"));if(j.error)return L.append(mk("p",j.error));
+  if(!j.rooms.length)L.append(mk("p","이 PC에 만든 프로젝트가 없다."));
+  if((j.kept_rules||[]).length)L.append(mk("p","이 지시문은 직접 고쳤다. 새 지시문은 직접 옮겨 적는다: "+j.kept_rules.join(", "),"dim"));
+  j.rooms.forEach(function(r){var row=mk("div","","row");
+    row.append(mk("b",r.name),mk("span",!r.running?"꺼져 있다":r.token?"에이전트 토큰 있음":r.token===false?"토큰 없음":"확인하지 못했다","dim"),mk("span","","g"));
+    var go=mk("button",r.token?"토큰 새로 만들기":"에이전트 연결 만들기","s");go.type="button";/* 막아 두지 않는다: 목록은 설정을 열 때 1번만 읽어 켜짐이 늦게 보이고, 막힌 단추는 눌러도 답이 없다. 꺼져 있으면 서버가 이유를 돌려준다 */
+    go.onclick=async function(){$("own-m").textContent="만드는 중...";var x=await api("agent_setup",{name:r.name});
+      $("own-m").textContent=x.error||("작업 폴더에 연결 파일을 썼다: "+x.dest+". 아래 [에이전트 연결]에서 열거나 명령을 복사한다.");loadSettings()};row.append(go);
+    if(r.token){var rv=mk("button","토큰 끊기","s");rv.type="button";rv.onclick=async function(){if(!await askBox("에이전트 토큰을 끊는다. 연결된 에이전트는 다시 연결하기 전까지 프로젝트에 들어오지 못한다. 계속할까?","",false,"끊는다"))return;
+      var x=await api("agent_revoke",{name:r.name});$("own-m").textContent=x.error||"토큰을 끊었다";loadOwn()};row.append(rv)}
+    L.append(row);
+    if(OR&&OR.installed&&r.token){var ow=mk("div","","row"),os=document.createElement("select"),ob=mk("button","Orca 봇 연결","s"),obr=mk("button","봇 지시문 복사","s");os.setAttribute("aria-label","Orca 봇");ob.type=obr.type="button";ob.title="고른 Orca 봇이 리더 에이전트(리더 닉네임)로 일 · 검토 의견 · 1차 반려를 하게 한다. 중계 토큰(토큰 중계가 내주는 이 PC 전용 토큰)만 넘긴다";
+      (OR.bots||[]).forEach(function(n){var o=document.createElement("option");o.value=o.textContent=n;os.append(o)});
+      ob.onclick=async function(){var m=near(ob);if(!os.value){m.textContent="Orca에서 봇을 먼저 만든다";return}if(!OR.npx){m.textContent="Node.js(npx)가 필요하다. 설치하고 다시 시도한다";return}m.textContent="연결하는 중...";var x=await api("orca_connect_owner",{name:r.name,bot:os.value});m.textContent=x.error||("연결했다: "+os.value+" · 도구 "+x.tool+(x.helper_on?". 이 프로젝트의 무인 도우미가 켜져 있다. 같은 일을 하지 않게 무인 도우미를 끈다.":"")+" 봇 지시문을 봇 채팅에 붙여 넣는다. "+(x.warnings||[]).join(" "))};
+      obr.onclick=function(){orcaBriefCopy({name:r.name},near(obr))};
+      /* 둘 중 하나만 켠다(결재 2026-11-22): 서버가 고른 쪽의 검토만 받는다. Orca 봇의 1차 통과 · 최종 검토는 모델 · 노력을 확인할 수 없는 약한 검토로 기록된다 */
+      var la=document.createElement("select"),lm=mk("span","","dim");la.setAttribute("aria-label","리더 에이전트");la.disabled=true;
+      [["helper","무인 도우미"],["orca","Orca 봇"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];la.append(op)});
+      api("leader_agent",{name:r.name}).then(function(x){if(x.error){lm.textContent=x.error;return}la.value=x.agent;la.disabled=false;if(x.agent==="orca")orcaTfBox(r.name,OR.bots||[],$("exp-body"))});
+      la.onchange=async function(){var x=await api("leader_agent_set",{name:r.name,agent:la.value});lm.textContent=x.error||("리더 에이전트: "+(x.agent==="orca"?"Orca 봇(1차 통과 · 최종 검토는 약한 검토)":"무인 도우미")+(x.helper_on?". 이 프로젝트의 무인 도우미가 켜져 있다. 무인 도우미를 끈다.":"")+(x.tf_stopped?" 봇 전담 팀 "+x.tf_stopped+"개를 껐다.":"")+" 둘 중 하나만 켠다.");if(x.error)loadOwn();else{helperCards();if(x.agent==="orca")orcaTfBox(r.name,OR.bots||[],$("exp-body"));else{var old=$("exp-body").querySelector('[data-tf-project="'+CSS.escape(r.name)+'"]');if(old)old.remove();tfFlag(r.name,false)}}};
+      ow.append(mk("span","리더 에이전트","dim"),la,lm,mk("span","Orca 봇","dim"),(OR.bots||[]).length?os:mk("span","봇이 없다. Orca에서 만든다","dim"),ob,obr,mk("span","","g"));L.append(ow,orcaRolesBox({name:r.name}))}})}
+// 전제(미확인): P0.5의 주기 · 사전 검사 · 셸 명령 · 결과 카드 위치를 확인한 뒤 숨김 설정을 연다.
+// 실험 기능 카드 제목의 "켜짐": 접힌 채 켜 둔 TF를 잊지 않게 한다(프로젝트마다 켜진 TF가 있는지 모은다)
+var TFON={};
+function tfFlag(name,on){if(name)TFON[name]=!!on;var n=$("exp-on");if(n)n.textContent=Object.keys(TFON).some(function(k){return TFON[k]})?" · 켜짐":""}
+async function orcaTfBox(name,bots,parent){
+  var result=await api("orca_tf_list",{name:name}),old=parent.querySelector('[data-tf-project="'+CSS.escape(name)+'"]');if(old)old.remove();
+  if(result.error){parent.append(mk("p",result.error));return}if(!result.enabled){tfFlag(name,false);return}
+  tfFlag(name,result.tfs.some(function(t){return t.on}));
+  var box=mk("div");box.dataset.tfProject=name;box.append(mk("b","봇 전담 팀 · "+name));
+  box.append(mk("p","봇 전담 팀의 비용은 Orca가 알려 주지 않는다. 오늘 모델 실행 횟수만 센다","dim"));
+  var refresh=mk("button","상태 새로 읽기","s");refresh.type="button";refresh.onclick=function(){refresh.disabled=true;orcaTfBox(name,bots,parent)};box.append(refresh);
+  var all=mk("button","모두 끄기","s");all.type="button";all.onclick=async function(){all.disabled=true;var x=await api("orca_tf_set",{name:name,tf_action:"disable_all"});if(x.error)await askBox(x.error);orcaTfBox(name,bots,parent)};box.append(all);
+  result.tfs.forEach(function(tf){var row=mk("div","","row"),status=tf.state||{},last=status.last||{},m=mk("span","","dim");m.setAttribute("role","status");
+    var day=new Date(),today=day.getFullYear()+"-"+String(day.getMonth()+1).padStart(2,"0")+"-"+String(day.getDate()).padStart(2,"0"),runs=status.day===today?(status.runs||0):0;
+    m.textContent=(last.code===2?"오류: ":"")+(last.reason||"아직 검사하지 않았다")+(last.at?" "+last.at.slice(11,16):"")+" · 오늘 "+runs+"/"+tf.limit+((status.failed||[]).length?" · 처리 실패 "+status.failed.length+"건":"");
+    if(last.code===2)m.classList.add("bad");
+    row.append(mk("b",tf.name),mk("span",(tf.on?"켬":"끔")+" · "+(tf.bot||"봇을 고른다"),"dim"),m);
+    if(tf.known){var edit=mk("button",tf.on?"설정 · 갱신":"설정 · 켜기","s"),run=mk("button","지금 실행","s");edit.type=run.type="button";
+      edit.onclick=function(){orcaTfConfirm(name,tf,bots,function(){orcaTfBox(name,bots,parent)})};run.disabled=!tf.on;
+      run.onclick=async function(){run.disabled=true;var x=await api("orca_tf_run",{name:name,tf:tf.id});if(x.error)await askBox(x.error);orcaTfBox(name,bots,parent)};row.append(edit,run)}
+    if(Object.keys(tf.autos||{}).length){["disable","remove"].forEach(function(action){var b=mk("button",action==="disable"?"끄기":"지우기","s");b.type="button";
+      b.onclick=async function(){if(action==="remove"&&!await askBox("자동화와 실행 기록을 지울까?","",false,"지운다"))return;b.disabled=true;var x=await api("orca_tf_set",{name:name,tf:tf.id,tf_action:action});if(x.error)await askBox(x.error);orcaTfBox(name,bots,parent)};row.append(b)})}box.append(row)});parent.append(box)
+}
+function orcaTfConfirm(name,tf,bots,refresh){
+  var d=document.createElement("dialog"),f=document.createElement("form"),head=mk("h3",tf.name+" 전담 팀 설정"),select=document.createElement("select"),inputs={},notice=mk("p","입력한 값으로 확인 내용을 먼저 읽는다.","dim"),err=mk("p",""),preview=mk("button","확인 내용 보기","s"),ok=mk("button","확인하고 켜기","s"),cancel=mk("button","취소","s");
+  head.id="tf-dialog-title";d.setAttribute("aria-labelledby",head.id);notice.classList.add("pre");err.setAttribute("role","alert");
+  bots.forEach(function(bot){var o=document.createElement("option");o.value=o.textContent=bot;select.append(o)});select.value=tf.bot||bots[0]||"";var label=mk("label","Orca 봇");label.append(select);f.append(head,label);
+  if(tf.id==="studypc")[["channel","시험을 돌리는 PC의 채널"],["rules","규칙 문서 경로"],["observe","관찰 모드(1 = 글 안 씀, 0 = 배정 글 씀)"]].forEach(function(pair){var i=document.createElement("input"),l=mk("label",pair[1]);i.value=(tf.params||{})[pair[0]]||(pair[0]==="observe"?"1":"");i.required=true;i.setAttribute("aria-label",pair[1]);inputs[pair[0]]=i;l.append(i);f.append(l)});
+  var approved=null;preview.type=cancel.type=ok.type="button";ok.disabled=true;
+  function args(){var params={};Object.keys(inputs).forEach(function(k){params[k]=inputs[k].value});return{name:name,tf:tf.id,bot:select.value,params:params}}
+  f.oninput=function(){approved=null;ok.disabled=true};select.onchange=f.oninput;
+  preview.onclick=async function(){err.textContent="";preview.disabled=true;var a=args(),x=await api("orca_tf_set",a);preview.disabled=false;if(x.error){err.textContent=x.error;return}notice.textContent=x.notice;approved=JSON.stringify(a);ok.disabled=false};
+  ok.onclick=async function(){var a=args();if(approved!==JSON.stringify(a))return;ok.disabled=preview.disabled=true;var x=await api("orca_tf_set",Object.assign(a,{confirm:true}));if(x.error){err.textContent=x.error;preview.disabled=false;return}if((x.warnings||[]).length)await askBox(x.warnings.join(" "));d.close();refresh()};
+  cancel.onclick=function(){d.close()};f.onsubmit=function(e){e.preventDefault()};f.append(notice,err,preview,ok,cancel);d.append(f);d.onclose=function(){d.remove()};document.body.append(d);d.showModal();select.focus()
+}
+// K8 도우미(U-E 3.1 · 3.2): 켜기는 사람이 누를 때만 한다. 동의는 켤 때마다 묻고 저장하지 않는다(U1)
+var HELP_NOTE="PC를 재시작하면 무인 도우미가 꺼진다. 필요하면 다시 켠다.";
+async function helperStart(dest,agent,n,el,ask,usage){
+  if(ask){var v=await askBox(agent+" 무인 도우미를 켠다. 하루 최대 실행 횟수(1~200)를 넣는다. "+HELP_NOTE,"",true,"켠다",String(n||10));if(v===null)return false;n=parseInt(v,10)}
+  el.textContent="켜는 중...";var r=await api("helper_start",{dest:dest,agent:agent,max_runs:n||10,usage:usage});
+  if(r.need==="consent"){if(!await askBox(r.notice+"\n\n"+HELP_NOTE+"\n[동의하고 켠다]를 누르면 켠다(이번 켜기에만 쓰고 저장하지 않는다).","",false,"동의하고 켠다")){el.textContent="켜지 않았다";return false}
+    r=await api("helper_start",{dest:dest,agent:agent,max_runs:n||10,usage:usage,consent:true})}
+  el.textContent=r.error||("무인 도우미를 켰다: "+agent);return !r.error}
+async function helperStop(h,el){if(h.state==="working"&&!await askBox("일하는 중이다. 끄면 이번 실행이 중단된다. 계속할까?","",false,"끈다"))return;var r=await api("helper_stop",{dest:h.dest});el.textContent=r.error||"무인 도우미를 껐다"}
+// 도우미 줄 글은 이 함수 1곳이 만든다(처음 그리기 · 3초 다시 쓰기). cost는 키 모드 도우미에만 온다
+function helperLine(h){var c=h.cost;return "무인 도우미: "+h.text+(h.agent?" · "+h.agent:"")+(c?" · API 키 모드 · 이번 달 추정 "+c.used.toFixed(2)+"달러 / 예산 "+c.budget.toFixed(2)+"달러":"")}
+async function helperRefresh(){var j=await api("helper_status");(j.helpers||[]).forEach(function(h){var s=document.querySelector('[data-hstate="'+CSS.escape(h.dest)+'"]'),n=document.querySelector('[data-hnote="'+CSS.escape(h.dest)+'"]');if(s)s.textContent=helperLine(h);if(n)n.hidden=!h.cost})}
+setInterval(function(){if(!$("v-settings").hidden&&!document.hidden)helperRefresh()},3000);
+// K8-2 켜는 때 카드(U-E 3.2): 카드 1개 = 도우미 1개 = 동의 1번. 자동으로 켜지 않는다. 오류로 멈춘 도우미도 사람이 원인을 본 뒤 누른다
+var HCARD={};
+function helperCard(key,title,run,usageOn){if(HCARD[key])return;var box=$("hcards"),row=mk("div","","row"),m=mk("span","","dim"),u=mk("input",""),ul=mk("label","사용량 보고(리더와 나만 본다) ","dim");u.type="checkbox";u.checked=usageOn!==false;ul.append(u);HCARD[key]=row;
+  var b=mk("button","켜기","p");b.type="button";b.onclick=async function(){b.disabled=true;if(await run(m,u.checked)){row.remove();delete HCARD[key];box.hidden=!box.children.length}else b.disabled=false};
+  row.append(mk("span",title),mk("span","","g"),ul,b,m);box.append(row);box.hidden=false}
+function offOrErr(h){return h&&(h.state==="off"||h.state==="error")}
+async function helperCards(){var j=await api("helper_status");(j.helpers||[]).forEach(function(h){if(h.leader_orca){var o=HCARD[h.dest];if(o){o.remove();delete HCARD[h.dest];$("hcards").hidden=!$("hcards").children.length}return}if(!h.remembered||!offOrErr(h)||(h.owner_room&&!h.room_on))return;
+  helperCard(h.dest,"무인 도우미가 "+(h.state==="error"?h.text:"꺼져 있다")+": "+h.name+" · "+h.agent,function(m,u){return helperStart(h.dest,h.agent,h.max_runs,m,false,u)},h.usage)})}
+async function ownerCard(name,h){if(!h)return;
+  if(!h.folder)return helperCard(h.dest,"리더 에이전트 준비하고 켜기: "+name+" · claude",async function(m,u){m.textContent="준비하는 중...";var x=await api("agent_setup",{name:name});if(x.error){m.textContent=x.error;return false}return helperStart(x.dest,"claude",10,m,false,u)});
+  var j=await api("helper_status"),s=(j.helpers||[]).find(function(x){return x.dest===h.dest});if(!offOrErr(s)||s.leader_orca)return;
+  helperCard(h.dest,"리더 에이전트가 꺼져 있다: "+name+" · claude",function(m,u){return helperStart(h.dest,"claude",h.max_runs,m,false,u)},s.usage)}
+// 에이전트 연결: 위에서 에이전트·프로젝트를 한 번 고르고 동작한다. 프로젝트 목록은 상태만 보인다(프로젝트마다 에이전트 7줄을 반복하지 않는다)
+var MCP=[],MROW={},MCPOK={},MCPAUTO=false;  // MCPAUTO: 프로젝트 서버 확인은 설정을 열 때 1번만 한다. 다시 그릴 때는 MCPOK를 보인다
+function mcpPick(){var p=MCP.find(function(x){return x.dest===$("mcp-room").value});return {p:p,a:p&&p.agents.find(function(x){return x.id===$("mcp-agent").value})}}
+function addOpt(sel,v,t){var o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)}
+function mcpFill(){var A=$("mcp-agent"),R=$("mcp-room"),av=A.value,rv=R.value,ag=MCP.length?MCP[0].agents:[];A.replaceChildren();R.replaceChildren();
+  ag.forEach(function(a){addOpt(A,a.id,a.name+(a.installed?"":" (설치 안 됨)"))});
+  if(ag.some(function(a){return a.id===av}))A.value=av;else{var f=ag.find(function(a){return a.installed});if(f)A.value=f.id}
+  MCP.forEach(function(p){addOpt(R,p.dest,p.name)});if(MCP.some(function(p){return p.dest===rv}))R.value=rv;mcpPaint()}
+function mcpPaint(){var s=mcpPick(),none=!s.a,id=$("mcp-agent").value;
+  ["mcp-agent","mcp-room","mcp-write","mcp-cmd","mcp-chk"].forEach(function(k){$(k).disabled=none});
+  $("mcp-open").disabled=none||!s.a.openable;$("mcp-open").title=s.a&&!s.a.openable?s.a.name+"는 그 프로그램에서 작업 폴더를 연다":"";
+  MCP.forEach(function(p){var e=MROW[p.dest],r=MCPOK[p.dest],a=p.agents.find(function(x){return x.id===id});if(!e)return;
+    e.st.className="st"+(r===true?" ok":r&&r!=="…"?" no":"");e.st.textContent=r===true?"연결됨":r==="…"?"확인 중":r?"안 됨":"확인 전";e.st.title=r&&r!==true&&r!=="…"?r:"";
+    e.cf.textContent=a?a.name+" 설정 "+(a.configured?"있음":"없음"):""})}
+async function mcpCheck(p){MCPOK[p.dest]="…";mcpPaint();var r=await api("mcp_check",{dest:p.dest});MCPOK[p.dest]=r.error||true;mcpPaint();return r}
+$("mcp-agent").onchange=$("mcp-room").onchange=mcpPaint;
+$("mcp-chk").onclick=async function(){var m=$("mcp-m");m.textContent="확인 중...";var r=await mcpCheck(mcpPick().p);m.textContent=r.error?("연결하지 못했다: "+r.error):("연결됨: "+r.name+" ("+r.role+")")};
+$("mcp-write").onclick=async function(){var s=mcpPick(),m=$("mcp-m");m.textContent="쓰는 중...";var r=await api("mcp_write",{dest:s.p.dest,agent:s.a.id});
+  if(r.error){m.textContent=r.error;return}m.textContent=r.written.length?("썼다: "+r.written.join(", ")):"이미 있어서 그대로 둔다";s.a.configured=true;mcpPaint()};
+$("mcp-open").onclick=async function(){var s=mcpPick(),m=$("mcp-m");m.textContent="여는 중...";var r=await api("mcp_open",{dest:s.p.dest,agent:s.a.id});m.textContent=r.error||("새 터미널 창으로 열었다: "+s.a.name+". 연결되면 \"작업 세션을 시작한다\"라고 입력한다.")};
+$("mcp-cmd").onclick=function(){var s=mcpPick();copyText(agentCmd(s.a,s.p.room,s.p.name),$("mcp-m"))};
+async function loadSettings(){
+  $("st-pf").textContent=PNICK;$("st-acc").textContent=SIGNED?$("hn").textContent+" · "+$("hk").textContent+" · "+DOM:"입구에 로그인하지 않았다";$("st-out").hidden=!SIGNED;$("c-own").hidden=!SIGNED;$("e-set").textContent="";keyLoad();if(SIGNED)loadOwn();
+  var j=await api("mcp_status"),EX=await api("extra_list"),HS=await api("helper_status"),OR=await api("orca_status"),L=$("mcp-list");L.replaceChildren();
+  if(j.expired)return render(await api("state"));
+  if(j.error){L.append(mk("p",j.error));return}
+  MCP=j.projects;MROW={};mcpFill();
+  if(!MCP.length){L.append(mk("p","들어온 프로젝트가 없다. [기존 입구로 들어가기]로 프로젝트에 들어오면 여기서 연결한다."));return}
+  MCP.forEach(function(p){var box=mk("div","","mcpbox"),head=mk("div","","row"),msg=mk("p","","dim"),more=document.createElement("details"),tools=mk("div","","row");
+    MROW[p.dest]={st:mk("span","","st"),cf:mk("span","","dim")};
+    head.append(mk("b",p.name),mk("span",p.room,"dim url"),mk("span","","g"),mk("span","","tag"));head.lastChild.append(MROW[p.dest].st,MROW[p.dest].cf);box.append(head);more.append(mk("summary","더 보기: 작업 폴더 · 무인 도우미 · 추가 작업 폴더"));
+    var fol=mk("button","작업 폴더 열기","s");fol.type="button";fol.onclick=function(){api("mcp_folder",{dest:p.dest})};
+    var pr=mk("button","채팅용 문구 복사","s");pr.type="button";pr.title="에이전트 채팅창에 붙여 넣는 연결 문구(프로젝트 토큰이 들어 있다)";pr.onclick=async function(){var r=await api("mcp_prompt",{dest:p.dest});if(r.error){msg.textContent=r.error;return}navigator.clipboard.writeText(r.text).then(function(){msg.textContent="복사했다. 프로젝트 토큰이 들어 있으니 믿는 에이전트 대화에만 붙여 넣는다. 실행한 뒤 해당 에이전트를 다시 연다."},function(){msg.textContent="복사하지 못했다(클립보드 권한). 토큰이 들어 있어 화면에는 보이지 않는다. [작업 폴더 열기]나 [설정 쓰기]를 쓴다."})};tools.append(fol,pr);more.append(tools);
+    var h=(HS.helpers||[]).find(function(x){return x.dest===p.dest})||{dest:p.dest,state:"off",text:"꺼짐"},hr=mk("div","","row"),hs=mk("span",helperLine(h),"dim"),hn=mk("p","이 PC에서 벗이 센 추정이다(비용을 읽지 못한 실행은 실행 1번 상한으로 센다). 실제 잔액은 Console의 결제 화면(Billing)의 Promotional credits에서 본다","dim");hn.hidden=!h.cost;hn.dataset.hnote=p.dest;hs.dataset.hstate=p.dest;hr.dataset.help="app_helper";hr.append(hs,mk("span","","g"));
+    var hb=mk("button","무인 도우미 켜기","s");hb.type="button";hb.title="프로젝트에 새 소식이 오면 위에서 고른 에이전트(Claude Code · Codex · Antigravity)를 자동으로 실행하는 무인 도우미";hb.onclick=async function(){var a=$("mcp-agent").value;if(a!=="claude"&&a!=="codex"&&a!=="agy"){near(hb).textContent="무인 도우미는 Claude Code · Codex · Antigravity만 켠다. 위에서 에이전트를 고른다";return}await helperStart(p.dest,a,h.max_runs||10,near(hb),true);helperRefresh()};hr.append(hb);
+    var hx=mk("button","무인 도우미 끄기","s");hx.type="button";hx.onclick=async function(){var x=(await api("helper_status")).helpers.find(function(y){return y.dest===p.dest})||h;await helperStop(x,near(hx));helperRefresh()};hr.append(hx);
+    var hl=mk("button","기록 열기","s");hl.type="button";hl.title="무인 도우미 기록(agent.log)이 있는 .git/beot 폴더를 연다";hl.onclick=function(){logOpen({which:"helper",dest:p.dest},near(hl))};hr.append(hl);
+    if(h.remembered){var hf=mk("button","기억 지우기","s");hf.type="button";hf.title="앱 시작 때 [켜기] 카드를 보이는 마지막 설정(agent · 한도)을 지운다";hf.onclick=async function(){var r=await api("helper_forget",{dest:p.dest});near(hf).textContent=r.error||"지웠다"};hr.append(hf)}
+    more.append(hr,hn);
+    if(OR&&OR.installed){var orw=mk("div","","row"),ors=document.createElement("select"),orb=mk("button","Orca 봇 연결","s");ors.setAttribute("aria-label","Orca 봇");orb.type="button";orb.title="고른 Orca 봇이 이 프로젝트의 일 · 채팅 도구를 쓰게 한다. 중계 토큰(토큰 중계가 내주는 이 PC 전용 토큰)만 넘기고 프로젝트 토큰은 넘기지 않는다";
+      (OR.bots||[]).forEach(function(n){var o=document.createElement("option");o.value=o.textContent=n;ors.append(o)});
+      orb.onclick=async function(){var m=near(orb);if(!ors.value){m.textContent="Orca에서 봇을 먼저 만든다";return}if(!OR.npx){m.textContent="Node.js(npx)가 필요하다. 설치하고 다시 시도한다";return}m.textContent="연결하는 중...";var r=await api("orca_connect",{dest:p.dest,bot:ors.value});m.textContent=r.error||("연결했다: "+ors.value+" · 도구 "+r.tool+". 봇이 다음에 깨어날 때부터 쓴다. "+(r.warnings||[]).join(" "))};
+      var orr=mk("button","봇 지시문 복사","s");orr.type="button";orr.onclick=function(){orcaBriefCopy({dest:p.dest},near(orr))};
+      orw.append(mk("span","Orca 봇","dim"),(OR.bots||[]).length?ors:mk("span","봇이 없다. Orca에서 만든다","dim"),orb,orr,mk("span","","g"));more.append(orw,orcaRolesBox({dest:p.dest}))}
+    more.append(mk("b","추가 작업 폴더(채팅·보고만)","dim"));var xf=(EX.projects.find(function(q){return q.dest===p.dest})||{folders:[]}).folders;
+    xf.forEach(function(f){var row=mk("div","","row"),stx={ok:"정상",missing:"폴더 없음",nofile:"연결 파일 없음",revoked:"토큰 폐기됨 — 다시 연결",unreachable:"프로젝트 서버에 연결하지 못함"}[f.state]||f.state;
+      row.append(mk("span","["+f.section+"]"),mk("span",f.path+" · "+(EX.modes[f.mode]||f.mode)+" · "+stx,"dim"),mk("span","","g"));
+      var rc=mk("button","다시 연결","s");rc.type="button";rc.onclick=async function(){msg.textContent="쓰는 중...";var r=await api("extra_add",{dest:p.dest,path:f.path,section:f.section,mode:f.mode,agent:f.agent,fresh:true});msg.textContent=r.error||"다시 연결했다";if(!r.error)loadSettings()};
+      var rm=mk("button","해제","s");rm.type="button";rm.title="목록에서만 지운다. 폴더 안 파일은 지우지 않는다";rm.onclick=async function(){await api("extra_remove",{dest:p.dest,path:f.path});loadSettings()};var ck=mk("button","연결 확인","s");ck.type="button";ck.onclick=async function(){msg.textContent="확인 중...";var r=await api("extra_check",{dest:p.dest,path:f.path});if(r.error){msg.textContent=r.error;return}f.state=r.state;msg.textContent=f.section+": "+({ok:"정상",missing:"폴더 없음",nofile:"연결 파일 없음",revoked:"토큰 폐기됨 — [다시 연결]을 누른다",unreachable:"프로젝트 서버에 연결하지 못함"}[r.state]||r.state)};row.append(ck,rc,rm);more.append(row)});
+    var fr=mk("div","","row"),ip=document.createElement("input"),is=document.createElement("input"),sm=document.createElement("select"),sa=document.createElement("select");
+    ip.placeholder="폴더 전체 경로(예: C:\\Users\\나\\project)";ip.setAttribute("aria-label","추가 폴더 경로");is.placeholder="섹션 이름(비우면 폴더 이름)";is.setAttribute("aria-label","섹션 이름");
+    Object.keys(EX.modes).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=EX.modes[k];sm.append(o)});
+    EX.agents.forEach(function(g){var o=document.createElement("option");o.value=g.id;o.textContent=g.name;sa.append(o)});
+    var ad=mk("button","추가","p");ad.type="button";ad.onclick=async function(){msg.textContent="쓰는 중...";var r=await api("extra_add",{dest:p.dest,path:ip.value,section:is.value,mode:sm.value,agent:sa.value});
+      if(r.error){msg.textContent=r.error;return}msg.textContent="연결했다: "+r.written.join(", ");loadSettings()};
+    fr.append(ip,is,sm,sa,ad);more.append(fr,msg);
+    box.append(more);L.append(box)});
+  mcpPaint();if(MCPAUTO){MCPAUTO=false;MCP.forEach(mcpCheck)}}
+// 설정 카드의 접힘 상태: 카드 details는 정적 마크업이라 loadSettings()가 다시 그려도 그대로다. 저장소를 못 써도 기본값(계정만 펼침)으로 동작한다
+// 전체를 try로 감싼다: 여기서 던지면 아래 boot()가 안 돌아 화면 전체가 빈다(저장 값이 남아 새로고침해도 안 풀린다)
+(function(){try{var S={};try{S=JSON.parse(localStorage.getItem("beot_set_open")||"{}")}catch(e){}if(!S||typeof S!=="object"||Array.isArray(S))S={};
+  document.querySelectorAll("#v-settings details[data-fold]").forEach(function(d){var k=d.dataset.fold;if(Object.prototype.hasOwnProperty.call(S,k))d.open=!!S[k];
+    d.addEventListener("toggle",function(){S[k]=d.open;try{localStorage.setItem("beot_set_open",JSON.stringify(S))}catch(e){}})})}catch(e){}})();
+boot();
+var tick=0;setInterval(function(){if($("v-home").hidden||document.hidden)return;tick++;loadLocal(false);if(tick%5===0)loadRooms()},3000);
+</script></main><!--HELP--></body></html>
