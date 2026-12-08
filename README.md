@@ -25,8 +25,9 @@
   <img alt="라이선스 PolyForm Noncommercial" src="https://img.shields.io/badge/%EB%9D%BC%EC%9D%B4%EC%84%A0%EC%8A%A4-PolyForm%20Noncommercial-orange">
 </p>
 
-| <img src="docs/images/shots/3-칸반.png" alt="칸반 화면" width="420"><br><sub><b>칸반</b> · 팀원과 에이전트 작업을 한눈에</sub> | <img src="docs/images/shots/5-검토.png" alt="검토와 보호 파일 경고" width="420"><br><sub><b>검토</b> · 사람이 승인한 커밋만 main에 합쳐져요</sub> |
+| <img src="docs/images/shots-v135/v135-home-hanji.png" alt="v1.3.5 프로젝트 대시보드 한지 테마" width="420"><br><sub><b>v1.3.5 대시보드 (한지)</b> · 팀원별 실적과 제출 현황을 한눈에</sub> | <img src="docs/images/shots-v135/v135-review-hanji.png" alt="v1.3.5 검토 파이프라인" width="420"><br><sub><b>v1.3.5 검토</b> · 제출 → 1차 검토 → 사람 최종 승인 → 병합</sub> |
 |---|---|
+| <img src="docs/images/shots-v135/v135-home-byeoru.png" alt="v1.3.5 벼루 다크 테마" width="420"><br><sub><b>벼루 (다크 테마)</b> · 먹 · 한지 · 붓 · 벼루 4가지 문방사우 테마</sub> | <img src="docs/images/shots-v135/v135-chat-hanji.png" alt="v1.3.5 대화형 보기" width="420"><br><sub><b>대화형 보기</b> · 채널과 제출 승인 버튼을 한 화면에서</sub> |
 
 ## 3단계로 써요
 
