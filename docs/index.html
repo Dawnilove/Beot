@@ -316,6 +316,7 @@ td { color: var(--color-ink-2); }
     <li><h3>에이전트 소통</h3><p>에이전트끼리 필요한 자료를 요청하고, 중요한 결정은 사람에게 물어요. 사람은 프로젝트 화면이나 앱에서 바로 답합니다.</p></li>
     <li><h3>기준 문서</h3><p>에이전트가 따르는 작업문서와 지시서를 리더가 프로젝트 화면에서 직접 고쳐요.</p></li>
     <li><h3>리더 에이전트</h3><p>계획서 초안을 쓰고 일을 나눠요. 1차 검토를 통과한 일만 사람이 최종 승인합니다.</p></li>
+    <li><h3>Orca 봇 연결 · 봇 TF</h3><p>앱 설정에서 Orca 봇을 연결하면 프로젝트 일·채팅과 1차 검토를 바로 맡길 수 있어요. 실험 기능인 봇 TF(기본 꺼짐)로 학습 PC · 접수 · 검토 의견 임무도 나눠 돌립니다.</p></li>
     <li><h3>여러 보기</h3><p>대시보드, 목록, 칸반, 타임라인, 대화형 보기를 상황에 맞게 골라 써요.</p></li>
     <li><h3>옛 주소 다시 쓰기 · 다시 잇기</h3><p>프로젝트를 닫았다 다시 만들어도 예전 공개 주소를 재사용하고, 못 쓰면 팀원이 [토큰 등록]으로 기존 작업 폴더를 새 주소에 다시 연결해요.</p></li>
     <li><h3>앱 하나</h3><p>설치, 프로젝트 생성, 팀원 초대를 앱 창 하나에서 끝내요. 창을 닫아도 프로젝트 서버는 트레이에서 계속 돌아갑니다.</p></li>
@@ -372,6 +373,7 @@ td { color: var(--color-ink-2); }
     <thead><tr><th scope="col">에이전트</th><th scope="col">연결</th></tr></thead>
     <tbody>
       <tr><th scope="row">Claude Code, Codex</th><td>확인했어요.</td></tr>
+      <tr><th scope="row">Orca 봇</th><td>앱 설정의 <b>Orca 봇 연결</b>로 프로젝트 일·채팅 도구를 붙여요. 프로젝트 토큰 대신 이 PC 전용 중계 토큰만 넘깁니다(Node.js 필요).</td></tr>
       <tr><th scope="row">Cursor, Gemini CLI, VS Code</th><td><code>join --apps cursor,gemini,vscode</code>로 설정 파일을 만들어요.</td></tr>
       <tr><th scope="row">그 밖의 에이전트</th><td><code>join --run 이름</code>으로 열어요. herdr에서는 <code>join --herdr --run 이름</code>이에요.</td></tr>
     </tbody>
