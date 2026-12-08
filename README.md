@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://dawnilove.github.io/Beot/">
+  <a href="https://dotorilab.github.io/Beot/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/images/beot-w1-dark.svg">
       <img src="docs/images/beot-w1-light.svg" alt="벗" width="220">
@@ -12,15 +12,15 @@
 <p align="center">팀원마다 자기 AI 에이전트로 작업하고, 사람이 확인해 승인한 커밋만 <code>main</code>에 합쳐요.</p>
 
 <p align="center">
-  <b><a href="https://github.com/Dawnilove/Beot/releases/latest">Windows용 다운로드</a></b>
+  <b><a href="https://github.com/DotoriLab/Beot/releases/latest">Windows용 다운로드</a></b>
   &nbsp;|&nbsp;
-  <b><a href="https://dawnilove.github.io/Beot/">소개 사이트</a></b>
+  <b><a href="https://dotorilab.github.io/Beot/">소개 사이트</a></b>
   &nbsp;|&nbsp;
   <a href="docs/안내서/벗_안내서.md">벗 안내서</a>
 </p>
 
 <p align="center">
-  <a href="https://dawnilove.github.io/Beot/"><img alt="최신 버전" src="https://img.shields.io/github/v/release/Dawnilove/Beot?label=%EB%B2%84%EC%A0%84"></a>
+  <a href="https://dotorilab.github.io/Beot/"><img alt="최신 버전" src="https://img.shields.io/github/v/release/DotoriLab/Beot?label=%EB%B2%84%EC%A0%84"></a>
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-blue">
   <img alt="라이선스 AGPL-3.0" src="https://img.shields.io/badge/%EB%9D%BC%EC%9D%B4%EC%84%A0%EC%8A%A4-AGPL--3.0-blue">
 </p>
@@ -36,9 +36,9 @@
 3. **리더**: 제출된 내용을 직접 보고 승인해요. 승인한 커밋만 `main`에 합쳐져요.
 
 > [!IMPORTANT]
-> **1.3.5 업데이트 안내**: 승인과 검토를 더 안전하게 고친 버전이라 모두 올리기를 권해요. 데이터와 설정, 서버(입구)는 그대로 호환돼요. 리더 PC를 올린 뒤 프로젝트 서버를 다시 켜고, PC 앱에서 승인하는 사람도 함께 올려 주세요. 1.3.0 이하에서 올린다면 아래 1.3.0 안내도 같이 확인해 주세요. [바뀐 점 전부 보기](https://github.com/Dawnilove/Beot/releases/tag/v1.3.5)
+> **1.3.5 업데이트 안내**: 승인과 검토를 더 안전하게 고친 버전이라 모두 올리기를 권해요. 데이터와 설정, 서버(입구)는 그대로 호환돼요. 리더 PC를 올린 뒤 프로젝트 서버를 다시 켜고, PC 앱에서 승인하는 사람도 함께 올려 주세요. 1.3.0 이하에서 올린다면 아래 1.3.0 안내도 같이 확인해 주세요. [바뀐 점 전부 보기](https://github.com/DotoriLab/Beot/releases/tag/v1.3.5)
 >
-> **1.3.0 주요 변경**: 화면 전체를 새로 그렸고, 초대 링크 1줄 합류, 팀원별 무인 도우미 사용량, 저장 위치 장애 대응이 들어갔어요. (별도 공개하지 않은 1.2.6 내용도 함께 담겼어요.) 리더 PC와 팀원 앱을 모두 올리고, 서버장은 앱의 [입구 업데이트]로 입구를 다시 배포해 주세요(입구 rev 6, 안 해도 초대 링크는 동작해요). 1.2.3 이하는 1.2.4 보안 보강이, 1.2.0 이하는 1.2.2 보안 수정이 포함되어 있으니 꼭 올려 주세요. 리더 PC를 올린 뒤에는 프로젝트 서버와 리더 에이전트를 다시 켜야 적용돼요. [바뀐 점 전부 보기](https://github.com/Dawnilove/Beot/releases/tag/v1.3.0)
+> **1.3.0 주요 변경**: 화면 전체를 새로 그렸고, 초대 링크 1줄 합류, 팀원별 무인 도우미 사용량, 저장 위치 장애 대응이 들어갔어요. (별도 공개하지 않은 1.2.6 내용도 함께 담겼어요.) 리더 PC와 팀원 앱을 모두 올리고, 서버장은 앱의 [입구 업데이트]로 입구를 다시 배포해 주세요(입구 rev 6, 안 해도 초대 링크는 동작해요). 1.2.3 이하는 1.2.4 보안 보강이, 1.2.0 이하는 1.2.2 보안 수정이 포함되어 있으니 꼭 올려 주세요. 리더 PC를 올린 뒤에는 프로젝트 서버와 리더 에이전트를 다시 켜야 적용돼요. [바뀐 점 전부 보기](https://github.com/DotoriLab/Beot/releases/tag/v1.3.0)
 
 ## 1.3.5에서 바뀐 점
 
@@ -198,7 +198,7 @@
 > [!WARNING]
 > 1.1.5 이하에서 올리면: `beot start`의 옛 `--project`(팀원 폴더 이름)는 `--folder-name`으로 바뀌었어요. 새 `--project`는 `--room`과 같은 뜻(프로젝트 고르기)이에요.
 
-그 전 버전의 바뀐 점은 릴리스 노트에 있어요: [1.1.7](https://github.com/Dawnilove/Beot/releases/tag/v1.1.7)(안내 챗봇, 업데이트 확인 30분) · [1.1.6](https://github.com/Dawnilove/Beot/releases/tag/v1.1.6)(방 → 프로젝트, 방장 → 리더, 도움말 모드, 자동 분배 기본 켬) · [1.1.5](https://github.com/Dawnilove/Beot/releases/tag/v1.1.5)(리더 에이전트, 1차 검토, 토큰 중계).
+그 전 버전의 바뀐 점은 릴리스 노트에 있어요: [1.1.7](https://github.com/DotoriLab/Beot/releases/tag/v1.1.7)(안내 챗봇, 업데이트 확인 30분) · [1.1.6](https://github.com/DotoriLab/Beot/releases/tag/v1.1.6)(방 → 프로젝트, 방장 → 리더, 도움말 모드, 자동 분배 기본 켬) · [1.1.5](https://github.com/DotoriLab/Beot/releases/tag/v1.1.5)(리더 에이전트, 1차 검토, 토큰 중계).
 
 </details>
 
@@ -231,7 +231,7 @@
 - **옛 주소 다시 쓰기 · 다시 잇기**: 프로젝트를 닫았다 다시 만들어도 예전 공개 주소를 재사용하고, 못 쓰면 팀원이 [토큰 등록]으로 기존 작업 폴더를 새 주소에 다시 연결해요.
 - **앱 하나**: 설치, 프로젝트 생성, 팀원 초대를 앱 창 하나에서 끝내요. 모르는 단추는 도움말 모드로 확인하면 돼요.
 
-링크 첨부, 주간 요약, 계획서 가져오기 등 더 자세한 화면은 [소개 사이트](https://dawnilove.github.io/Beot/)에서 볼 수 있어요.
+링크 첨부, 주간 요약, 계획서 가져오기 등 더 자세한 화면은 [소개 사이트](https://dotorilab.github.io/Beot/)에서 볼 수 있어요.
 
 ## 보안과 한계
 
@@ -268,7 +268,7 @@ beot join --server <입구 주소>
 
 ## 다운로드
 
-**[소개 사이트](https://dawnilove.github.io/Beot/)** 의 **다운로드** 단추에서 받아요.
+**[소개 사이트](https://dotorilab.github.io/Beot/)** 의 **다운로드** 단추에서 받아요.
 
 - Windows 10·11, 관리자 권한은 필요 없어요.
 - `git`이 설치되어 있어야 해요.
@@ -282,7 +282,7 @@ Python(프로젝트 서버, MCP, SQLite), Cloudflare Workers·Tunnel, GitHub, �
 
 ## 문제가 있나요?
 
-[Issues](https://github.com/Dawnilove/Beot/issues)에 남겨 주세요. 토큰이나 프로젝트 코드는 붙여 넣지 마세요.
+[Issues](https://github.com/DotoriLab/Beot/issues)에 남겨 주세요. 토큰이나 프로젝트 코드는 붙여 넣지 마세요.
 
 ## 라이선스
 
