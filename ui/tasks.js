@@ -14,6 +14,25 @@ function showDetail(t) {
   if (wide.matches && view === "tasks") { openPanel(t.id); return Promise.resolve(); }
   return detail(t).catch((e) => info("불러오지 못했다", e.message));
 }
+function openDepTask(id) {
+  const t = state && state.tasks.find((x) => x.id === id);
+  if (t) return showDetail(t);
+  return info("일을 찾지 못했다", el("p", {}, `#${id} 일이 목록에 없다.`));
+}
+function depLinks(list, sep = ", ", withState = false) {
+  return list.flatMap((id, i) => {
+    const t = state && state.tasks.find((x) => x.id === id);
+    const stText = t ? (STATE[t.state] || t.state) : "";
+    const tip = t ? `#${id} ${t.title} (${stText})` : `#${id}`;
+    const node = t
+      ? el("button", { type: "button", class: "dep-link", title: tip, "aria-label": `${tip} 상세 보기`, onclick: (ev) => { ev.stopPropagation(); openDepTask(id); } }, "#" + id)
+      : el("span", { class: "dep-miss" }, "#" + id);
+    const part = withState && stText ? [node, " " + stText] : [node];
+    return i ? [sep, ...part] : part;
+  });
+}
+const depRow = (d) => el("div", {}, el("button", { type: "button", class: "dep-row", title: `#${d.id} ${d.title}`, onclick: () => openDepTask(d.id) },
+  el("span", { class: "mono" }, "#" + d.id), ` ${d.title} · ${STATE[d.state] || d.state}`));
 function closePanel(redraw = true) {
   if (panelEl) panelEl.remove();
   const v = $('#main .view[data-v="tasks"]'); if (v) v.classList.remove("has-panel");
@@ -45,6 +64,7 @@ function openPanel(id) {
   }
   const t0 = state && state.tasks.find((x) => x.id === id);  // 스레드를 받기 전에 목록에 있는 제목 · 상태를 먼저 그린다: 빈 틀이 먼저 열리지 않게(U-117)
   if (t0) { $("#dp-title").textContent = `#${t0.id} ${t0.title}`; $("#dp-body").replaceChildren(el("div", {}, st(t0.state)), el("p", { class: "dim sm" }, "불러오는 중...")); }
+  $("#dp-title").focus({ preventScroll: true });
   if (state) render();
 }
 async function drawPanel() {
@@ -69,8 +89,8 @@ async function drawPanel() {
   $("#dp-body").replaceChildren(steps(t),
     el("dl", { class: "dp-dl" }, el("dt", {}, "상태"), el("dd", {}, st(t.state)), el("dt", {}, "담당"), el("dd", {}, t.assignee ? (mineT ? "나" : t.assignee) + tempNote(t) : "없음"),
       el("dt", {}, "마감"), el("dd", {}, t.due ? [t.due, " ", dueFlag(t)] : "없음"), el("dt", {}, "선행 일"),
-      el("dd", {}, dep.length ? dep.map((d) => el("div", {}, `#${d.id} ${d.title} · ${STATE[d.state]}`)) : "없음"),
-      el("dt", {}, "후행 일"), el("dd", {}, nextOf(t).length ? nextOf(t).map((d) => el("div", {}, `#${d.id} ${d.title} · ${STATE[d.state]}`)) : "없음"),
+      el("dd", {}, dep.length ? dep.map(depRow) : "없음"),
+      el("dt", {}, "후행 일"), el("dd", {}, nextOf(t).length ? nextOf(t).map(depRow) : "없음"),
       ...(t.decided ? [el("dt", {}, t.decided.state === "approved" ? "승인" : "반려"), el("dd", {}, decidedText(t.decided))] : [])),
     el("div", { class: "dp-acts" }, worker && (!t.assignee || mineT) ? (startable(t) ? claim(t) : blockedWhy(t)) : "",
       mineT && t.state === "claimed" ? [el("button", { class: "sm-b", disabled: actBusy("note:" + t.id), onclick: () => askNote(t) }, "메모"), el("button", { class: "sm-b primary", disabled: actBusy("submit:" + t.id), onclick: () => askSubmit(t) }, "제출")] : "", ...ownerBtns(t)),
@@ -84,6 +104,8 @@ async function detail(t) {
   const [th, at] = await Promise.all([call("task_thread", { task_id: t.id }), call("task_attachments", { task_id: t.id })]);
   const lines = th.map((e) => el("div", {}, e.kind === "chat" ? [`${time(e.ts)} ${e.actor}${whoTag(e.via)}:${e.data.msg_kind === "ask" ? " [질문]" : ""} ${e.data.text}`, answerBtns(threadMsg(e))] : evLine(e)));
   const full = state.tasks.find((x) => x.id === t.id) || t;
+  const mineFull = state.my_tasks && state.my_tasks.find((x) => x.id === full.id);
+  const bodyText = full.body || (mineFull && mineFull.body) || "";
   const owner = state.me.role === "owner";
   // 좁은 창(1100px 미만)에는 오른쪽 패널이 없어 이 모달이 유일한 답글 자리다(D13). 오른쪽 패널의 입력칸과 같은 동작
   const input = replyBox("dm-text");
@@ -95,13 +117,15 @@ async function detail(t) {
   } }, el("label", { class: "sr", for: "dm-text" }, "답글"), input, send);
   const dlg = el("div", { class: "dialog" }, el("h3", {}, `#${t.id} ${t.title}`), steps(full),
     el("div", {}, st(full.state), " ", ...dots(full.assignee ? "담당 " + full.assignee + tempNote(full) : "담당 없음",
-      full.blocked_by.length ? flag("먼저 승인돼야 함: " + ids(full.blocked_by)) : "", dueFlag(full))),
+      full.blocked_by.length ? flag(["먼저 승인돼야 함: ", ...depLinks(full.blocked_by)]) : "", dueFlag(full))),
+    bodyText ? el("p", { class: "dm-body" }, bodyText) : "",
     full.decided ? el("div", { class: "sm" }, (full.decided.state === "approved" ? "승인: " : "반려: ") + decidedText(full.decided)) : "",
-    full.deps.length ? el("div", { class: "dim sm" }, "선행 일: " + full.deps.map((i) => `#${i} ${STATE[(state.tasks.find((x) => x.id === i) || {}).state] || ""}`).join(", ")) : "",
+    full.deps.length ? el("div", { class: "dim sm" }, "선행 일: ", ...depLinks(full.deps, ", ", true)) : "",
     ...attachBlock(full, at, () => { closeModal(); detail(t); }),
-    nextOf(full).length ? el("div", { class: "dim sm" }, "후행 일: " + nextOf(full).map((d) => `#${d.id} ${STATE[d.state]}`).join(", ")) : "",
+    nextOf(full).length ? el("div", { class: "dim sm" }, "후행 일: ", ...depLinks(nextOf(full).map((d) => d.id), ", ", true)) : "",
     el("div", { class: "thread" }, lines.length ? lines : [el("span", { class: "dim" }, "기록 없음")]), form, deleteRow(full),
     el("div", { class: "actions" }, ...ownerBtns(full),
+      view !== "tasks" ? el("button", { type: "button", onclick: () => { closeModal(); openTask(full.id); } }, "전체 일에서 열기") : "",
       el("button", { class: "primary", onclick: closeModal }, "닫기")));
   openModal(dlg);
 }
@@ -191,7 +215,7 @@ const dots = (...parts) => parts.filter(Boolean).flatMap((p, i) => (i ? [" · ",
 const planFlag = (t) => (t.plan_flag === "changed" ? flag("계획 바뀜", "late") : t.plan_flag === "gone" ? flag("없어진 일", "late") : "");  // M6 표지(결정 6)
 function taskRow(t, buttons, sub = []) {  // 일 카드(시안 .task): 번호 · 상태 / 제목 · 표지 / 담당 · 동작
   const mine = t.assignee === state.me.name;
-  const wait = t.blocked_by && t.blocked_by.length && t.state !== "submitted" ? flag("선행 대기 " + ids(t.blocked_by), "wait") : "";
+  const wait = t.blocked_by && t.blocked_by.length && t.state !== "submitted" ? flag(["선행 대기 ", ...depLinks(t.blocked_by)], "wait") : "";
   const notes = sub.filter(Boolean);
   return el("div", { class: "task" + (panelId === t.id ? " sel" : "") },
     el("span", { class: "no" }, "#" + t.id), st(t.state),
@@ -228,7 +252,7 @@ function pickFlow(id) {  // 같은 일을 다시 누르면 강조를 푼다. 다
 }
 function flowCard(t, step, near, me, taskMenu, mainActs) {
   const acts = mainActs(t).filter(Boolean);
-  const note = t.state !== "approved" && t.blocked_by.length ? el("span", { class: "fl-wait", title: "먼저 승인돼야 하는 일" }, "← " + t.blocked_by.map((i) => "#" + i).join(" · ") + " 기다림")
+  const note = t.state !== "approved" && t.blocked_by.length ? el("span", { class: "fl-wait", title: "먼저 승인돼야 하는 일" }, "← ", ...depLinks(t.blocked_by, " · "), " 기다림")
     : startable(t) ? el("span", {}, "시작 가능") : "";
   return el("div", { class: "fl-card" + (t.state === "approved" ? " done" : "") + (flowSel === t.id ? " on" : near ? (near.has(t.id) ? " near" : " far") : ""), "data-id": t.id,
     onclick: (ev) => { if (!ev.target.closest("button, a, [role=menu]")) pickFlow(t.id); } },
@@ -425,7 +449,7 @@ document.addEventListener("keydown", (ev) => {  // Esc: 흐름 보기의 강조�
 });
 const KANBAN = [["대기",["open", "assigned", "rejected"]], ["진행 중", ["claimed"]], ["검토 대기", ["submitted"]], ["완료", ["approved"]]];
 const startable = (t) => ["open", "assigned", "rejected"].includes(t.state) && !t.blocked_by.length;
-const blockedWhy = (t) => (["open", "assigned", "rejected"].includes(t.state) && t.blocked_by.length ? el("p", { class: "dim sm" }, `선행 일 ${ids(t.blocked_by)} 승인 뒤에 맡을 수 있다`) : "");  // [맡기]가 빠진 자리에 이유 1줄(U-110)
+const blockedWhy = (t) => (["open", "assigned", "rejected"].includes(t.state) && t.blocked_by.length ? el("p", { class: "dim sm" }, "선행 일 ", ...depLinks(t.blocked_by), " 승인 뒤에 맡을 수 있다") : "");  // [맡기]가 빠진 자리에 이유 1줄(U-110)
 let taskView = "list", taskFilter = "all";
 try { const v = localStorage.getItem("tr_view"); taskView = ["tree", "list", "kanban", "timeline"].includes(v) ? v : "list"; } catch (e) { /* 저장소를 못 쓰면 목록으로 시작한다 */ }
 
@@ -862,7 +886,7 @@ function mineRow(x, sel) {
     meta = isLate(t) ? el("span", { class: "late" }, `▲ 마감 지남 ${md(t.due)}`) : t.due ? `마감 ${md(t.due)}` : "마감 없음";
     why = t.state === "rejected" && t.reason ? [el("b", {}, "반려 이유: "), t.reason]
       : t.state === "approved" && t.reason ? [el("b", {}, "승인 의견: "), t.reason]
-      : t.blocked_by.length && !["submitted", "approved"].includes(t.state) ? `선행 일 ${ids(t.blocked_by)} 승인 뒤에 맡을 수 있다`  // 숫자 뒤 조사는 받침이 갈려서 조사 없이 쓴다(U-119)
+      : t.blocked_by.length && !["submitted", "approved"].includes(t.state) ? ["선행 일 ", ...depLinks(t.blocked_by), " 승인 뒤에 맡을 수 있다"]  // 숫자 뒤 조사는 받침이 갈려서 조사 없이 쓴다(U-119)
       : t.state === "submitted" ? `${(t.submitted_at || "").slice(5, 16).replace("T", " ")} 제출 · ${turn(t)}` : "";
   } else {
     const m = x.m || x.q || x.c;
@@ -871,8 +895,13 @@ function mineRow(x, sel) {
     meta = (m.ts || "").slice(11, 16);
     why = x.q ? `${(m.to || []).join(", ") || "상대"}의 답을 기다린다 · ${mineWhere(m)}` : `${mineWho(m)} · ${mineWhere(m)}`;
   }
-  return el("li", {}, el("button", { type: "button", class: "it", "aria-current": x.key === sel ? "true" : false, onclick: () => { mineSel = x.key; render(); } },
-    el("span", { class: "k" }, k), el("span", { class: "ttl" }, ttl), el("span", { class: "meta" }, meta), why ? el("span", { class: "why" }, why) : ""));
+  const pick = () => { mineSel = x.key; render(); };
+  return el("li", {}, el("div", { class: "it", "aria-current": x.key === sel ? "true" : false,
+    onclick: (ev) => { if (!ev.target.closest("button, a")) pick(); } },
+    el("span", { class: "k" }, k),
+    el("button", { type: "button", class: "ttl it-pick", "aria-current": x.key === sel ? "true" : false, onclick: pick }, ttl),
+    el("span", { class: "meta" }, meta),
+    why ? el("span", { class: "why" }, why) : ""));
 }
 const mineReply = (m) => el("button", { type: "button", class: "btn primary", "aria-label": `답하기 (글 #${m.seq})`, disabled: offline || actBusy("answer:" + m.seq), onclick: async () => {
   const v = await ask("질문에 답하기", [{ type: "note", label: m.text }, { key: "text", type: "area", label: "답", required: true, max: 2000 }], "보내기");
@@ -897,7 +926,7 @@ function mineInsp(x) {  // 오른쪽 상세 기둥: 고른 항목의 사실과 �
         ...(t.submitted_at ? [el("dt", {}, "제출"), el("dd", {}, t.submitted_at.slice(5, 16).replace("T", " "))] : [])),
       t.state === "rejected" && t.reason ? el("p", { class: "warn" }, el("b", {}, "반려 이유: "), t.reason) : "",
       t.state === "approved" && t.reason ? el("p", {}, el("b", {}, "승인 의견: "), t.reason) : "",
-      blocked ? el("p", { class: "warn" }, el("b", {}, `먼저 승인돼야 하는 일: ${ids(t.blocked_by)}.`), " 그 전에는 맡지 못한다.") : "",
+      blocked ? el("p", { class: "warn" }, el("b", {}, "먼저 승인돼야 하는 일: ", ...depLinks(t.blocked_by), "."), " 그 전에는 맡지 못한다.") : "",
       el("div", { class: "sect" }, el("h3", {}, "진행 단계"), steps(t)),
       el("div", { class: "foot" }, el("div", { class: "row" }, ...acts))];
   }
@@ -917,12 +946,13 @@ function drawMine(s) {
   $("#mine-n").textContent = `내 차례 ${L.me.length}건`;
   const lane = (cls, id, head, list, none) => el("section", { class: "lane " + cls, "aria-labelledby": id },
     el("h2", { id }, ...head), el("ul", { class: "items" }, list.length ? list.map((x) => mineRow(x, mineSel)) : [el("li", { class: "none" }, none)]));
-  setIf("mine", [L, mineSel], () => [
+  const depKey = [...new Set(s.my_tasks.flatMap((t) => t.blocked_by || []))].map((id) => { const d = s.tasks.find((x) => x.id === id); return d ? [id, d.title, d.state] : [id]; });
+  setIf("mine", [L, mineSel, depKey], () => [
     lane("me", "l-me", [L.me.length ? `내 차례 ${L.me.length}건 ` : "내 차례인 것이 없다", ...(L.me.length ? [el("small", {}, "누르면 오른쪽에서 바로 처리한다")] : [])], L.me, "지금 할 일이 없다. 새 일은 리더가 배정하거나 일 화면에서 맡는다."),
     lane("quiet", "l-wait", [`남을 기다리는 것 ${L.wait.length}건 `, el("small", {}, "검토 · 선행 일 · 내가 낸 질문의 답")], L.wait, "기다리는 것이 없다."),
     lane("quiet", "l-call", [`나를 부른 글 ${L.call.length}건 `, el("small", {}, "답을 기다리지 않는 글이다")], L.call, "나를 부른 글이 없다."),
     lane("quiet done", "l-done", [`끝난 것 ${L.done.length}건`], L.done, "아직 끝난 일이 없다.")]);
-  setIf("mine-insp", [L, mineSel, s.me, [...actKeys], offline], () => mineInsp(all.find((x) => x.key === mineSel)));
+  setIf("mine-insp", [L, mineSel, depKey, s.me, [...actKeys], offline], () => mineInsp(all.find((x) => x.key === mineSel)));
 }
 return { load: loadMineData, draw: drawMine, reset: () => { mineEx = { asks: [], mine: [], calls: [] }; mineSel = null; mineMe = new Set(); } };  // reset: 다른 계정으로 들어올 때 앞 계정의 질문 · 선택을 비운다
 })();

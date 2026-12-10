@@ -463,7 +463,7 @@ function render() {
           ondragstart: (ev) => { ev.dataTransfer.setData("text/plain", String(t.id)); ev.dataTransfer.effectAllowed = "move"; ev.currentTarget.classList.add("dragging"); },
           ondragend: (ev) => ev.currentTarget.classList.remove("dragging") }, el("div", { class: "kb-top" }, el("div", {}, el("span", { class: "mono dim" }, "#" + t.id + " "),
           el("button", { type: "button", class: "link", title: t.title, onclick: () => showDetail(t) }, t.title)), taskMenu(t, true)),
-          el("div", { class: "kb-m" }, ...dots(startable(t) ? flag("시작 가능", "go") : "", t.assignee ? (t.assignee === me.name ? "나" : t.assignee) : "담당 없음", dueFlag(t), t.blocked_by.length ? flag("선행 대기 " + ids(t.blocked_by)) : "")))) : el("p", { class: "dim sm" }, "없음"));
+          el("div", { class: "kb-m" }, ...dots(startable(t) ? flag("시작 가능", "go") : "", t.assignee ? (t.assignee === me.name ? "나" : t.assignee) : "담당 없음", dueFlag(t), t.blocked_by.length ? flag(["선행 대기 ", ...depLinks(t.blocked_by)]) : "")))) : el("p", { class: "dim sm" }, "없음"));
       return colEl;
     }))];
     if (taskView === "tree") return flowView(fl, s.tasks, me.name, taskMenu, mainActs);
