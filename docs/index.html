@@ -6,7 +6,7 @@
 <title>벗: AI 에이전트와 함께 일하는 팀을 위한 프로젝트 서버</title>
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1d2b2a" media="(prefers-color-scheme: dark)">
-<meta name="description" content="팀원마다 자기 AI 에이전트로 일하고, 결과는 사람이 승인해야 합쳐져요. 1.3.5는 승인과 검토를 더 안전하게 고친 버전이에요. 1.3.0은 화면을 새로 그렸고, 초대 링크 1줄로 합류해요.">
+<meta name="description" content="팀원마다 자기 AI 에이전트로 일하고, 결과는 사람이 승인해야 합쳐져요. 1.3.6은 자동 백업 · 큰 push 안내 · 봇 확장(실험 기능)을 더한 버전이에요. 1.3.5는 승인과 검토를 더 안전하게 고쳤어요.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dotorilab.github.io/Beot/">
 <meta property="og:title" content="벗(Beot): AI 에이전트와 함께 일하는 팀을 위한 프로젝트 서버">
@@ -223,7 +223,7 @@ td { color: var(--color-ink-2); }
 <header class="nav"><div class="container">
   <a class="brand" href="#top"><img src="images/beot-icon.svg" alt="" width="32" height="32">벗</a>
   <ul class="nav-links" aria-label="사이트 메뉴">
-    <li><a href="#why">왜 벗</a></li><li><a href="#screens">화면</a></li><li><a href="#features">기능</a></li><li><a href="#start">시작하기</a></li><li><a href="#new">1.3.5 새 기능</a></li><li><a href="#agents">에이전트 연결</a></li><li><a href="#faq">문제 해결</a></li>
+    <li><a href="#why">왜 벗</a></li><li><a href="#screens">화면</a></li><li><a href="#features">기능</a></li><li><a href="#start">시작하기</a></li><li><a href="#new">1.3.6 새 기능</a></li><li><a href="#agents">에이전트 연결</a></li><li><a href="#faq">문제 해결</a></li>
   </ul>
   <a class="btn btn--quiet btn--small" href="https://github.com/DotoriLab/Beot/releases/latest" data-dl>다운로드</a>
 </div></header>
@@ -234,14 +234,14 @@ td { color: var(--color-ink-2); }
     <h1 id="hero-h">AI 에이전트와 일하는 팀을 위한 <span class="hl">프로젝트 서버</span></h1>
     <p class="lead">팀원마다 자기 AI 에이전트로 일해요. 리더가 눈으로 확인해 승인한 커밋만 <code>main</code>에 합쳐져요.</p>
     <div class="actions"><a class="btn" href="https://github.com/DotoriLab/Beot/releases/latest" data-dl>Windows용 다운로드</a><a class="btn btn--quiet" href="#screens">화면 둘러보기</a></div>
-    <p class="hero-meta">Windows 10·11, AGPLv3 오픈소스. 최신 버전 <span id="ver">1.3.5</span> · <a href="#new">바뀐 점 보기</a></p>
+    <p class="hero-meta">Windows 10·11, AGPLv3 오픈소스. 최신 버전 <span id="ver">1.3.6</span> · <a href="#new">바뀐 점 보기</a></p>
   </div>
 
   <div class="desk" id="desk">
     <p class="desk-h">지금은 당신이 리더예요.</p>
     <p class="desk-sub">팀원의 에이전트가 PR 3개를 올렸어요. 도장을 찍은 PR만 <code>main</code>에 합쳐져요.</p>
     <ol class="prs">
-      <li class="row base"><code>main</code> 1.3.5 릴리스</li>
+      <li class="row base"><code>main</code> 1.3.6 릴리스</li>
       <li class="row" data-who="지수"><div class="pr">
         <span class="pr-who">지수의 Claude Code</span>
         <p class="pr-title">로그인 화면에 오류 문구 추가</p>
@@ -336,6 +336,11 @@ td { color: var(--color-ink-2); }
 
 <section class="sec tinted" id="new"><div class="container">
   <div class="sec-head">
+    <h2>1.3.6: 자동 백업 · 큰 push 안내 · 봇 확장을 더했어요</h2>
+    <p><strong>모두 올리기를 권해요.</strong> 데이터 · 설정 · 서버(입구)는 1.3.0 ~ 1.3.5와 호환되고, 입구는 다시 배포하지 않아요. 리더 PC를 올리고 프로젝트 서버를 다시 켜요.</p>
+    <p><strong>운영 (M4 최소선):</strong> 백업 폴더를 고르면 프로젝트 서버가 하루 1번 자동 백업을 만들어요(7개 · 2 GiB 상한). Cloudflare 터널 한도에 맞춰 push 크기를 95MiB로 줄이고 초과 시 안내를 보여 줘요(<code>git push</code> 직접 실행 시 <code>HTTP 413</code>). 15명 60분 부하 측정을 오류 0으로 통과했어요(PC 1대 모의 팀원 측정).</p>
+    <p><strong>봇 확장 · 커넥터 (실험 기능, 기본 꺼짐):</strong> [설정 → 실험 기능]에서 기능별로 켜고 꺼요. 마감 독촉(<code>due</code>), 주간 요약(<code>weekly</code>), 팀원 지원 봇(전용 <code>sc_</code> 토큰 · 15분 유예), 리더 전용 Slack DM 알림 · 제목/건수 요약 반출 · Orca 웹훅 바로 깨우기를 더했어요(실제 Slack · Orca 계정은 미확인).</p>
+    <p><strong>화면 · 안정성:</strong> 1차 검토 모델을 리더 PC의 Claude · Codex CLI에서 골라요. [내 일] · [전체 일]에서 선행·후행 일 번호를 눌러 바로 열 수 있고(PR #15), 핫픽스 2건과 적대적 검토 10건을 고쳤어요.</p>
     <h2>1.3.5: 승인과 검토를 더 안전하게 고쳤어요</h2>
     <p><strong>모두 올리기를 권해요.</strong> 데이터 · 설정 · 서버(입구)는 1.3.0 ~ 1.3.4와 호환되고, 입구는 다시 배포하지 않아요. 리더 PC를 올리고 프로젝트 서버를 다시 켜요. PC 앱에서 승인 · 반려하는 사람도 꼭 올려요.</p>
     <p><strong>승인:</strong> 승인한 커밋만 합쳐져요. 보는 사이에 다시 제출되면 승인 · 반려가 거부돼요(git을 쓰지 않는 프로젝트는 알아내지 못해요). 계획 변경은 그 사이에 <code>main</code>의 계획 파일이 바뀐 경우에만 거부해요.</p>
@@ -358,7 +363,7 @@ td { color: var(--color-ink-2); }
   <p class="note"><b>확인하지 못한 것.</b> 실제 PC 2대 합류, 새 입구 배포 뒤 브라우저로 링크 열기, 키 모드 사용량 카드는 사람이 직접 시험하지 않았어요(미확인).</p>
   <p class="note"><b>알려진 한계.</b> 이 판의 화면 글은 한국어뿐이에요(다국어는 아직 없어요). 안내서의 화면 사진은 옛 화면이에요. 대화형 보기는 Esc로 닫히지 않아요. 같은 자리의 [대화형 보기] 단추를 다시 눌러요.</p>
   <p class="note"><b>주의.</b> 에이전트가 사람의 비밀번호를 알면 막지 못해요. 에이전트에게 비밀번호를 알려 주지 마세요.</p>
-  <p class="more"><a href="https://github.com/DotoriLab/Beot/releases/tag/v1.3.5">1.3.5 릴리스 노트 전체 보기</a> · <a href="https://github.com/DotoriLab/Beot/releases/tag/v1.3.4">1.3.4</a> · <a href="https://github.com/DotoriLab/Beot/releases/tag/v1.3.3">1.3.3</a> · <a href="https://github.com/DotoriLab/Beot/releases/tag/v1.3.2">1.3.2</a> · <a href="https://github.com/DotoriLab/Beot/releases/tag/v1.3.0">1.3.0 릴리스 노트</a> · <a href="https://github.com/DotoriLab/Beot/releases">지난 버전</a></p>
+  <p class="more"><a href="https://github.com/DotoriLab/Beot/releases/tag/v1.3.6">1.3.6 릴리스 노트 전체 보기</a> · <a href="https://github.com/DotoriLab/Beot/releases/tag/v1.3.5">1.3.5</a> · <a href="https://github.com/DotoriLab/Beot/releases/tag/v1.3.4">1.3.4</a> · <a href="https://github.com/DotoriLab/Beot/releases/tag/v1.3.3">1.3.3</a> · <a href="https://github.com/DotoriLab/Beot/releases/tag/v1.3.2">1.3.2</a> · <a href="https://github.com/DotoriLab/Beot/releases/tag/v1.3.0">1.3.0 릴리스 노트</a> · <a href="https://github.com/DotoriLab/Beot/releases">지난 버전</a></p>
 </div></section>
 
 <section class="sec" id="agents"><div class="container">
@@ -427,7 +432,7 @@ td { color: var(--color-ink-2); }
 <footer class="foot"><div class="container">
   <div>
     <div class="foot-mark"><img src="images/beot-icon.svg" alt="" width="48" height="48">벗</div>
-    <p>버전 <span id="ver2">1.3.5</span>, GNU AGPLv3 오픈소스</p>
+    <p>버전 <span id="ver2">1.3.6</span>, GNU AGPLv3 오픈소스</p>
   </div>
   <ul><li><a href="https://github.com/DotoriLab/Beot">GitHub</a></li><li><a href="https://github.com/DotoriLab/Beot/issues">문제 알리기</a></li></ul>
 </div></footer>
